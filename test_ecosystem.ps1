@@ -166,11 +166,11 @@ Write-Host ""
 Write-Host ">> SUITE 2: Storage & Lakehouse Database Verification (SYS-05)" -ForegroundColor Yellow
 
 # 2.1 MinIO S3 API Health
-$minioHttp = Invoke-QuickHttp "http://localhost:9000/minio/health/live"
+$minioHttp = Invoke-QuickHttp "http://localhost:9002/minio/health/live"
 if ($minioHttp.Success) {
-    Add-TestResult "Lakehouse" "SYS-05" "MinIO S3 Health Check" "PASS" "S3 API Live (Port 9000)" $minioHttp.ElapsedMs
+    Add-TestResult "Lakehouse" "SYS-05" "MinIO S3 Health Check" "PASS" "S3 API Live (Port 9002)" $minioHttp.ElapsedMs
 } else {
-    Add-TestResult "Lakehouse" "SYS-05" "MinIO S3 Health Check" "FAIL" "MinIO S3 unreachable on port 9000" $minioHttp.ElapsedMs
+    Add-TestResult "Lakehouse" "SYS-05" "MinIO S3 Health Check" "FAIL" "MinIO S3 unreachable on port 9002" $minioHttp.ElapsedMs
 }
 
 # 2.2 MinIO Console Port

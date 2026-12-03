@@ -20,4 +20,4 @@ services:
 networks:
   thesis-network:
     name: thesis-network
-    driver: bridge
+    external: true

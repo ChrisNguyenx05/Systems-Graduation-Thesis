@@ -45,7 +45,7 @@ $services = @(
     @{ System = "SYS-03"; Name = "Prometheus Metrics Server";     Port = 9090; Type = "Metrics" },
     @{ System = "SYS-04"; Name = "FastAPI Model Inference REST";  Port = 8000; Type = "REST API" },
     @{ System = "SYS-04"; Name = "MLflow Model Tracking UI";      Port = 5000; Type = "Web UI" },
-    @{ System = "SYS-05"; Name = "MinIO S3 API";                  Port = 9000; Type = "S3 Storage" },
+    @{ System = "SYS-05"; Name = "MinIO S3 API";                  Port = 9002; Type = "S3 Storage" },
     @{ System = "SYS-05"; Name = "MinIO Web Console";             Port = 9001; Type = "Web UI" },
     @{ System = "SYS-05"; Name = "ClickHouse OLAP HTTP";          Port = 8123; Type = "Database" },
     @{ System = "SYS-05"; Name = "ClickHouse Native TCP";         Port = 9004; Type = "Database" },
