@@ -1,4 +1,4 @@
-﻿# ==============================================================================
+# ==============================================================================
 # 🌟 ENTERPRISE PLATFORM - FIRST-TIME BOOTSTRAPPER FOR NEW MACHINES
 # ==============================================================================
 # Purpose: Automatically setups environment variables, Docker networks, builds
@@ -7,11 +7,14 @@
 #   .\setup_new_machine.ps1             : Standard incremental bootstrap
 #   .\setup_new_machine.ps1 -CleanAll   : Purge old containers, volumes, databases,
 #                                         and historical data (preserves .env files)
+#   .\setup_new_machine.ps1 -CleanDatabases : Purge only Bronze -> Gold databases & buckets
+#                                         (preserves containers, .env, Airflow & logs)
 # ==============================================================================
 
 [CmdletBinding()]
 param (
-    [switch]$CleanAll = $false
+    [switch]$CleanAll = $false,
+    [switch]$CleanDatabases = $false
 )
 
 Write-Host ""
@@ -20,6 +23,9 @@ Write-Host "  🌟 INITIALIZING ECOSYSTEM ON A NEW MACHINE (AUTOMATED BOOTSTRAP)
 if ($CleanAll) {
     Write-Host "  🧹 MODE: CLEAN-ALL (Full Reset: Containers, Volumes & Database State) " -ForegroundColor Yellow
     Write-Host "  🛡️  PRESERVATION: All .env files are kept intact                     " -ForegroundColor Yellow
+} elseif ($CleanDatabases) {
+    Write-Host "  🗄️  MODE: CLEAN-DATABASES (Reset Bronze -> Gold Data Only)          " -ForegroundColor Yellow
+    Write-Host "  🛡️  PRESERVATION: Containers, .env, Airflow & logs are kept intact   " -ForegroundColor Yellow
 } else {
     Write-Host "  ⚡ MODE: INCREMENTAL (Safe Bootstrap, preserving existing data)      " -ForegroundColor Green
 }
@@ -217,6 +223,61 @@ Write-Host "[4/7] Launching SYS-05: Lakehouse Storage & Databases..." -Foregroun
 Invoke-Expression "$composeCmd -f SYS-05/docker-compose.yml up -d"
 Write-Host "   ⏳ Waiting 10 seconds for ClickHouse and MinIO initialization..." -ForegroundColor Cyan
 Start-Sleep -Seconds 10
+
+# ------------------------------------------------------------------------------
+# CLEAN-DATABASES PURGE (BRONZE -> SILVER -> GOLD ONLY)
+# ------------------------------------------------------------------------------
+if ($CleanDatabases -and -not $CleanAll) {
+    Write-Host ""
+    Write-Host "   🗄️ Cleaning Bronze -> Silver -> Gold databases & storage..." -ForegroundColor Yellow
+
+    # 1. ClickHouse: drop medallion DBs, truncate default data tables, re-init DDL
+    $chCleanSql = @"
+DROP DATABASE IF EXISTS db_bronze;
+DROP DATABASE IF EXISTS db_bronze_fraud;
+DROP DATABASE IF EXISTS db_silver_market;
+DROP DATABASE IF EXISTS db_silver_orderbook;
+DROP DATABASE IF EXISTS db_silver_derivatives;
+DROP DATABASE IF EXISTS db_gold_analytics;
+DROP DATABASE IF EXISTS db_gold_fraud;
+TRUNCATE TABLE IF EXISTS default.silver_crypto_klines;
+TRUNCATE TABLE IF EXISTS default.wsis_silver;
+TRUNCATE TABLE IF EXISTS default.crypto_klines_gold;
+TRUNCATE TABLE IF EXISTS default.crypto_trades_raw;
+TRUNCATE TABLE IF EXISTS default.crypto_orderbook_depth;
+TRUNCATE TABLE IF EXISTS default.crypto_liquidations;
+TRUNCATE TABLE IF EXISTS default.data_quality_results;
+TRUNCATE TABLE IF EXISTS default.pipeline_batch_status;
+"@
+    docker exec -i clickhouse_server clickhouse-client -u nhfinanceadmin --password nhathuy123 --multiquery --query $chCleanSql 2>$null
+    if (Test-Path "SYS-05/sql/init_clickhouse_tables.sql") {
+        Get-Content "SYS-05/sql/init_clickhouse_tables.sql" -Raw | docker exec -i clickhouse_server clickhouse-client -u nhfinanceadmin --password nhathuy123 --multiquery 2>$null
+    }
+    if (Test-Path "SYS-05/sql/02_fraud_transaction_feature_store.sql") {
+        Get-Content "SYS-05/sql/02_fraud_transaction_feature_store.sql" -Raw | docker exec -i clickhouse_server clickhouse-client -u nhfinanceadmin --password nhathuy123 --multiquery 2>$null
+    }
+    Write-Host "      • ClickHouse Bronze -> Gold databases cleaned & re-initialized." -ForegroundColor DarkGray
+
+    # 2. PostgreSQL (enterprise_metadata): truncate Silver/Gold data tables (keep dim_trading_pairs)
+    $pgCleanSql = @"
+DO `$`$ DECLARE r RECORD;
+BEGIN
+    FOR r IN (
+        SELECT schemaname, tablename FROM pg_tables
+        WHERE schemaname IN ('public', 'gold_layer') AND tablename <> 'dim_trading_pairs'
+    ) LOOP
+        EXECUTE 'TRUNCATE TABLE ' || quote_ident(r.schemaname) || '.' || quote_ident(r.tablename) || ' RESTART IDENTITY CASCADE';
+    END LOOP;
+END `$`$;
+"@
+    docker exec -i sys05_postgres psql -U admin123 -d enterprise_metadata -c $pgCleanSql 2>$null | Out-Null
+    Write-Host "      • PostgreSQL (public & gold_layer) tables truncated." -ForegroundColor DarkGray
+
+    # 3. MinIO: purge objects in crypto-bronze, crypto-silver, crypto-gold buckets
+    docker run --rm --network container:minio_s3 --entrypoint /bin/sh clickhouse/minio-mc:RELEASE.2025-04-16T18-13-26Z -c "mc alias set myminio http://127.0.0.1:9000 nhfinanceadmin nhathuy123 >/dev/null 2>&1 && mc rm --recursive --force myminio/crypto-bronze >/dev/null 2>&1; mc rm --recursive --force myminio/crypto-silver >/dev/null 2>&1; mc rm --recursive --force myminio/crypto-gold >/dev/null 2>&1"
+    Write-Host "      • MinIO buckets (crypto-bronze, crypto-silver, crypto-gold) cleared." -ForegroundColor DarkGray
+    Write-Host "   ✅ Clean-Databases completed." -ForegroundColor Green
+}
 
 # Apply ClickHouse DDL Migrations (Ensure pair_id, source, type_method and AI inference tables exist)
 Write-Host "   ⚙️ Applying ClickHouse database schemas & table migrations..." -ForegroundColor Cyan
