@@ -6,7 +6,9 @@
   <title>NHFinance Admin Operations Gateway</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/tokens.css?v=2" />
+  <link rel="stylesheet" href="/static/workbench.css?v=5" />
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
   <script>
@@ -15,14 +17,13 @@
       theme: {
         extend: {
           fontFamily: {
-            sans: ['"Plus Jakarta Sans"', '-apple-system', 'BlinkMacSystemFont', '"Segoe UI"', 'Roboto', 'sans-serif'],
-            mono: ['"JetBrains Mono"', 'ui-monospace', 'SFMono-Regular', 'Menlo', 'Monaco', 'Consolas', 'monospace'],
+            sans: ['"Manrope"', '-apple-system', 'BlinkMacSystemFont', '"Segoe UI"', 'Roboto', 'sans-serif'],
+            mono: ['"IBM Plex Mono"', 'ui-monospace', 'SFMono-Regular', 'Menlo', 'Monaco', 'Consolas', 'monospace'],
           },
           boxShadow: {
             'subtle': '0 1px 2px 0 rgba(0, 0, 0, 0.04)',
             'card': '0 4px 14px 0 rgba(0, 0, 0, 0.08)',
             'cockpit': '0 8px 30px rgba(0, 0, 0, 0.12)',
-            'glow-sm': '0 0 12px rgba(59, 130, 246, 0.15)',
           }
         }
       }
@@ -187,15 +188,6 @@
     ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.25); border-radius: 9999px; }
     ::-webkit-scrollbar-thumb:hover { background: rgba(148, 163, 184, 0.45); }
 
-    /* Lock left sidebar permanently across all zoom levels (+/-) and window resizes */
-    #sidebar {
-      width: 270px !important;
-      min-width: 270px !important;
-      max-width: 270px !important;
-      flex: 0 0 270px !important;
-      flex-shrink: 0 !important;
-      overflow-x: hidden !important;
-    }
     #sidebar::-webkit-scrollbar {
       width: 4px;
     }
@@ -211,7 +203,7 @@
     }
   </style>
 </head>
-<body class="h-screen overflow-hidden flex flex-col selection:bg-blue-600 selection:text-white text-[13px]">
+<body data-nav-mode="top" class="h-screen overflow-hidden flex flex-col selection:bg-blue-600 selection:text-white text-[13px]">
 
   <!-- AUTHENTICATION DIALOG (PAYPAL DESIGN SYSTEM) -->
   <div id="login-modal" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#f5f7fa] dark:bg-[#0b1120] overflow-y-auto hidden">
@@ -227,25 +219,26 @@
           </svg>
           <!-- Wordmark -->
           <div class="flex items-baseline text-2xl font-black tracking-tight select-none">
-            <span class="text-[#003087] dark:text-[#38bdf8]">NH</span><span class="text-[#0070ba] dark:text-[#60a5fa] italic ml-0.5">Finance</span>
+            <span class="text-[var(--color-accent)]">NH</span><span class="text-[var(--color-ink)] ml-0.5">Finance</span>
           </div>
         </div>
-        <div class="text-[10px] font-bold tracking-[0.24em] text-slate-400 dark:text-slate-400 uppercase font-mono">
+        <div class="text-[10px] font-bold tracking-[0.24em] theme-text-muted uppercase font-mono">
           ADMIN PORTAL
         </div>
       </div>
 
-      <!-- Form (matching PayPal screenshot fields) -->
+      <!-- Form -->
       <form id="login-form" class="space-y-4" onsubmit="handleLogin(event)">
         
         <!-- Error Alert -->
-        <div id="login-error" class="hidden p-3 rounded-md text-xs font-medium text-rose-600 dark:text-rose-400 bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-900 flex items-center space-x-2">
-          <i class="fa-solid fa-circle-exclamation text-rose-500"></i>
+        <div id="login-error" role="alert" class="hidden p-3 rounded-md text-xs font-medium text-rose-600 dark:text-rose-400 bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-900 flex items-center space-x-2">
+          <i class="fa-solid fa-circle-exclamation text-rose-500" aria-hidden="true"></i>
           <span id="login-error-msg">Incorrect username or password.</span>
         </div>
 
         <!-- Field 1: Email or Username -->
         <div class="space-y-1">
+          <label for="login-username" class="sr-only">Email or username</label>
           <div class="relative">
             <input 
               type="text" 
@@ -254,13 +247,14 @@
               required 
               placeholder="Email or username"
               autocomplete="username"
-              class="w-full px-3.5 py-3 rounded-md border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900/60 text-slate-900 dark:text-white text-sm placeholder:text-slate-400 focus:outline-none focus:border-[#0070ba] focus:ring-1 focus:ring-[#0070ba] transition"
+              class="w-full px-3.5 py-3 rounded-md border border-slate-300 dark:border-slate-700 bg-[var(--input-bg)] text-[var(--text-primary)] text-sm placeholder:text-slate-400 transition"
             >
           </div>
         </div>
 
         <!-- Field 2: Password -->
         <div class="space-y-1">
+          <label for="login-password" class="sr-only">Password</label>
           <div class="relative">
             <input 
               type="password" 
@@ -269,15 +263,15 @@
               required 
               placeholder="Password"
               autocomplete="current-password"
-              class="w-full px-3.5 py-3 pr-10 rounded-md border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900/60 text-slate-900 dark:text-white text-sm placeholder:text-slate-400 focus:outline-none focus:border-[#0070ba] focus:ring-1 focus:ring-[#0070ba] transition"
+              class="w-full px-3.5 py-3 pr-10 rounded-md border border-slate-300 dark:border-slate-700 bg-[var(--input-bg)] text-[var(--text-primary)] text-sm placeholder:text-slate-400 transition"
             >
             <button 
               type="button" 
               onclick="toggleLoginPasswordVisibility()" 
               class="absolute right-3 top-3.5 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 transition"
-              title="Show/hide password"
+              aria-label="Show or hide password"
             >
-              <i id="password-eye-icon" class="fa-regular fa-eye text-sm"></i>
+              <i id="password-eye-icon" class="fa-regular fa-eye text-sm" aria-hidden="true"></i>
             </button>
           </div>
         </div>
@@ -311,248 +305,293 @@
   </div>
 
   <!-- MAIN APP CONTAINER: SIDEBAR + FLUID WORKSPACE -->
-  <div id="app-container" class="flex h-screen w-full overflow-hidden">
+  <div id="app-container" class="w-full">
     
     <!-- LEFT SIDEBAR MENU -->
-    <!-- LEFT SIDEBAR MENU (LOCKED WIDTH & ERGONOMIC DENSITY ACROSS ALL ZOOM LEVELS) -->
-    <aside id="sidebar" class="flex-shrink-0 flex flex-col border-r theme-surface h-full select-none z-30 justify-between overflow-y-auto" style="width: 270px; min-width: 270px; max-width: 270px; flex: 0 0 270px;">
+    <aside id="sidebar" class="flex-shrink-0 flex flex-col border-r theme-surface h-full select-none z-30 justify-between overflow-y-auto">
       
       <!-- Top Section: Logo + Navigation -->
       <div class="flex flex-col">
         <!-- Logo / Brand Header -->
-        <div class="px-3.5 py-3 border-b theme-border flex items-center justify-between">
-          <div class="flex items-center space-x-2.5">
-            <div class="w-8 h-8 rounded-lg bg-blue-600/10 border border-blue-500/30 flex items-center justify-center text-blue-500 text-sm font-bold shadow-sm">
-              <i class="fa-solid fa-terminal"></i>
+        <div class="wb-brand-wrap px-3.5 py-3 border-b theme-border flex items-center justify-between">
+          <div class="flex items-center space-x-2.5 min-w-0">
+            <div class="w-8 h-8 rounded-lg bg-blue-600/10 border border-blue-500/30 flex items-center justify-center text-blue-500 text-sm font-bold shrink-0">
+              <i class="fa-solid fa-terminal" aria-hidden="true"></i>
             </div>
-            <div>
-              <div class="text-sm font-bold tracking-tight text-primary leading-tight">NHFinance</div>
-              <div class="text-[10px] font-mono theme-text-muted leading-tight">Admin Portal Gateway</div>
+            <div class="wb-brand-text min-w-0">
+              <div class="text-sm font-bold tracking-tight text-primary leading-tight truncate">NHFinance</div>
+              <div class="text-[10px] font-mono theme-text-muted leading-tight truncate">Admin Portal Gateway</div>
             </div>
           </div>
         </div>
 
-        <!-- Navigation Menu -->
-        <div class="p-2 space-y-0.5">
-          <div class="px-2 pt-0.5 pb-1 text-[10px] font-bold font-mono tracking-wider theme-text-dim uppercase">Navigation</div>
-          
-          <!-- TOP NAVIGATION: HOME -->
-          <button onclick="switchTab('home')" id="tab-btn-home" class="w-full text-left px-2.5 py-1.5 rounded-lg text-xs font-semibold text-white bg-blue-600 shadow-sm transition flex items-center space-x-2">
-            <i class="fa-solid fa-house w-4 text-center text-xs"></i>
-            <span class="flex-1">Home</span>
-            <span id="sidebar-home-badge" class="text-[10px] px-1.5 py-0.2 rounded bg-black/20 font-mono">Live</span>
+        <!-- Navigation Menu (Grouped by Domain) -->
+        <nav aria-label="Primary" class="p-2 space-y-0.5">
+          <div class="wb-nav-label wb-nav-group-label">Operations</div>
+
+          <button type="button" onclick="switchTab('home')" id="tab-btn-home" aria-label="Home" title="Home" class="wb-nav-btn w-full text-left px-2.5 py-1.5 rounded-lg text-xs font-semibold text-white bg-blue-600 shadow-sm transition flex items-center space-x-2">
+            <i class="fa-solid fa-house w-4 text-center text-xs shrink-0" aria-hidden="true"></i>
+            <span class="wb-nav-text flex-1">Home</span>
+            <span id="sidebar-home-badge" class="wb-nav-badge text-[10px] px-1.5 py-0.2 rounded bg-black/20 font-mono">Live</span>
           </button>
 
-          <button onclick="switchTab('matrix')" id="tab-btn-matrix" class="w-full text-left px-2.5 py-1.5 rounded-lg text-xs font-medium theme-text-muted hover:bg-slate-100 dark:hover:bg-slate-800/50 transition flex items-center space-x-2">
-            <i class="fa-solid fa-table-cells w-4 text-center text-xs"></i>
-            <span class="flex-1">Control Matrix</span>
-            <span id="sidebar-matrix-badge" class="text-[10px] px-1.5 py-0.2 rounded bg-black/20 font-mono">--</span>
+          <button type="button" onclick="switchTab('matrix')" id="tab-btn-matrix" aria-label="Control Matrix" title="Control Matrix" class="wb-nav-btn w-full text-left px-2.5 py-1.5 rounded-lg text-xs font-medium theme-text-muted hover:bg-slate-100 dark:hover:bg-slate-800/50 transition flex items-center space-x-2">
+            <i class="fa-solid fa-table-cells w-4 text-center text-xs shrink-0" aria-hidden="true"></i>
+            <span class="wb-nav-text flex-1">Control Matrix</span>
+            <span id="sidebar-matrix-badge" class="wb-nav-badge text-[10px] px-1.5 py-0.2 rounded bg-black/20 font-mono">--</span>
           </button>
 
-          <button onclick="switchTab('schedules')" id="tab-btn-schedules" class="w-full text-left px-2.5 py-1.5 rounded-lg text-xs font-medium theme-text-muted hover:bg-slate-100 dark:hover:bg-slate-800/50 transition flex items-center space-x-2">
-            <i class="fa-solid fa-calendar-check w-4 text-center text-xs"></i>
-            <span class="flex-1">Collect Schedules</span>
-            <span class="text-[10px] px-1.5 py-0.2 rounded bg-black/20 font-mono" id="sidebar-schedules-badge">48</span>
+          <button type="button" onclick="switchTab('airflow')" id="tab-btn-airflow" aria-label="Airflow DAGs" title="Airflow DAGs" class="wb-nav-btn w-full text-left px-2.5 py-1.5 rounded-lg text-xs font-medium theme-text-muted hover:bg-slate-100 dark:hover:bg-slate-800/50 transition flex items-center space-x-2">
+            <i class="fa-solid fa-wind w-4 text-center text-xs shrink-0" aria-hidden="true"></i>
+            <span class="wb-nav-text flex-1">Airflow DAGs</span>
           </button>
 
-          <button onclick="switchTab('trading-pairs')" id="tab-btn-trading-pairs" class="w-full text-left px-2.5 py-1.5 rounded-lg text-xs font-medium theme-text-muted hover:bg-slate-100 dark:hover:bg-slate-800/50 transition flex items-center space-x-2">
-            <i class="fa-solid fa-coins w-4 text-center text-xs"></i>
-            <span class="flex-1">Trading Pair lists</span>
-            <span class="text-[10px] px-1.5 py-0.2 rounded bg-black/20 font-mono" id="sidebar-trading-pairs-badge">--</span>
+          <button type="button" onclick="switchTab('traces')" id="tab-btn-traces" aria-label="Trace Pipelines" title="Trace Pipelines" class="wb-nav-btn w-full text-left px-2.5 py-1.5 rounded-lg text-xs font-medium theme-text-muted hover:bg-slate-100 dark:hover:bg-slate-800/50 transition flex items-center space-x-2">
+            <i class="fa-solid fa-code-branch w-4 text-center text-xs shrink-0" aria-hidden="true"></i>
+            <span class="wb-nav-text flex-1">Trace Pipelines</span>
           </button>
 
-          <button onclick="switchTab('traces')" id="tab-btn-traces" class="w-full text-left px-2.5 py-1.5 rounded-lg text-xs font-medium theme-text-muted hover:bg-slate-100 dark:hover:bg-slate-800/50 transition flex items-center space-x-2">
-            <i class="fa-solid fa-code-branch w-4 text-center text-xs"></i>
-            <span class="flex-1">Trace Pipelines</span>
-          </button>
-
-          <button onclick="switchTab('airflow')" id="tab-btn-airflow" class="w-full text-left px-2.5 py-1.5 rounded-lg text-xs font-medium theme-text-muted hover:bg-slate-100 dark:hover:bg-slate-800/50 transition flex items-center space-x-2">
-            <i class="fa-solid fa-wind w-4 text-center text-xs"></i>
-            <span class="flex-1">Airflow DAGs</span>
-          </button>
-
-          <button onclick="switchTab('lakehouse')" id="tab-btn-lakehouse" class="w-full text-left px-2.5 py-1.5 rounded-lg text-xs font-medium theme-text-muted hover:bg-slate-100 dark:hover:bg-slate-800/50 transition flex items-center space-x-2">
-            <i class="fa-solid fa-database w-4 text-center text-xs"></i>
-            <span class="flex-1">Lakehouse Data</span>
-          </button>
-
-          <button onclick="switchTab('catalog')" id="tab-btn-catalog" class="w-full text-left px-2.5 py-1.5 rounded-lg text-xs font-medium theme-text-muted hover:bg-slate-100 dark:hover:bg-slate-800/50 transition flex items-center space-x-2">
-            <i class="fa-solid fa-book-bookmark w-4 text-center text-xs"></i>
-            <span class="flex-1">Catalog Product</span>
-            <span class="text-[10px] px-1.5 py-0.2 rounded bg-black/20 font-mono" id="sidebar-catalog-badge">--</span>
-          </button>
-
-          <button onclick="switchTab('ai-models')" id="tab-btn-ai-models" class="w-full text-left px-2.5 py-1.5 rounded-lg text-xs font-medium theme-text-muted hover:bg-slate-100 dark:hover:bg-slate-800/50 transition flex items-center space-x-2">
-            <i class="fa-solid fa-brain w-4 text-center text-xs text-purple-500"></i>
-            <span class="flex-1">AI Models (SYS-04)</span>
-            <span class="text-[10px] px-1.5 py-0.2 rounded bg-purple-500/15 text-purple-600 dark:text-purple-400 font-mono font-bold tabular-nums border border-purple-500/20" id="sidebar-aimodels-badge">3 Online</span>
-          </button>
-
-          <button onclick="switchTab('wsis')" id="tab-btn-wsis" class="w-full text-left px-2.5 py-1.5 rounded-lg text-xs font-medium theme-text-muted hover:bg-slate-100 dark:hover:bg-slate-800/50 transition flex items-center space-x-2">
-            <i class="fa-solid fa-bolt w-4 text-center text-xs text-blue-500 shrink-0"></i>
-            <span class="flex-1 truncate" title="WSIS Live Stream & Match Rate">WSIS Live Stream</span>
-            <span id="sidebar-wsis-rate" class="text-[10px] font-mono px-1.5 py-0.2 rounded font-semibold text-emerald-600 dark:text-emerald-400 bg-emerald-500/10 border border-emerald-500/20 tabular-nums shrink-0">--%</span>
-            <span class="relative flex h-2 w-2 shrink-0" id="sidebar-wsis-indicator">
+          <button type="button" onclick="switchTab('wsis')" id="tab-btn-wsis" aria-label="WSIS Live Stream" title="WSIS Live Stream" class="wb-nav-btn w-full text-left px-2.5 py-1.5 rounded-lg text-xs font-medium theme-text-muted hover:bg-slate-100 dark:hover:bg-slate-800/50 transition flex items-center space-x-2">
+            <i class="fa-solid fa-bolt w-4 text-center text-xs text-blue-500 shrink-0" aria-hidden="true"></i>
+            <span class="wb-nav-text flex-1 truncate">WSIS Live Stream</span>
+            <span id="sidebar-wsis-rate" class="wb-nav-badge text-[10px] font-mono px-1.5 py-0.2 rounded font-semibold text-emerald-600 dark:text-emerald-400 bg-emerald-500/10 border border-emerald-500/20 tabular-nums shrink-0">--%</span>
+            <span class="wb-nav-badge relative flex h-2 w-2 shrink-0" id="sidebar-wsis-indicator">
               <span id="sidebar-wsis-ping" class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
               <span id="sidebar-wsis-dot" class="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
             </span>
           </button>
 
-          <!-- SYSTEM LINKS (Security & Auditing) -->
+          <div class="wb-nav-divider"></div>
+          <div class="wb-nav-label wb-nav-group-label">Data &amp; Models</div>
+
+          <button type="button" onclick="switchTab('schedules')" id="tab-btn-schedules" aria-label="Collect Schedules" title="Collect Schedules" class="wb-nav-btn w-full text-left px-2.5 py-1.5 rounded-lg text-xs font-medium theme-text-muted hover:bg-slate-100 dark:hover:bg-slate-800/50 transition flex items-center space-x-2">
+            <i class="fa-solid fa-calendar-check w-4 text-center text-xs shrink-0" aria-hidden="true"></i>
+            <span class="wb-nav-text flex-1">Collect Schedules</span>
+            <span class="wb-nav-badge text-[10px] px-1.5 py-0.2 rounded bg-black/20 font-mono" id="sidebar-schedules-badge">48</span>
+          </button>
+
+          <button type="button" onclick="switchTab('trading-pairs')" id="tab-btn-trading-pairs" aria-label="Trading Pair lists" title="Trading Pair lists" class="wb-nav-btn w-full text-left px-2.5 py-1.5 rounded-lg text-xs font-medium theme-text-muted hover:bg-slate-100 dark:hover:bg-slate-800/50 transition flex items-center space-x-2">
+            <i class="fa-solid fa-coins w-4 text-center text-xs shrink-0" aria-hidden="true"></i>
+            <span class="wb-nav-text flex-1">Trading Pair lists</span>
+            <span class="wb-nav-badge text-[10px] px-1.5 py-0.2 rounded bg-black/20 font-mono" id="sidebar-trading-pairs-badge">--</span>
+          </button>
+
+          <button type="button" onclick="switchTab('lakehouse')" id="tab-btn-lakehouse" aria-label="Lakehouse Data" title="Lakehouse Data" class="wb-nav-btn w-full text-left px-2.5 py-1.5 rounded-lg text-xs font-medium theme-text-muted hover:bg-slate-100 dark:hover:bg-slate-800/50 transition flex items-center space-x-2">
+            <i class="fa-solid fa-database w-4 text-center text-xs shrink-0" aria-hidden="true"></i>
+            <span class="wb-nav-text flex-1">Lakehouse Data</span>
+          </button>
+
+          <button type="button" onclick="switchTab('catalog')" id="tab-btn-catalog" aria-label="Catalog Product" title="Catalog Product" class="wb-nav-btn w-full text-left px-2.5 py-1.5 rounded-lg text-xs font-medium theme-text-muted hover:bg-slate-100 dark:hover:bg-slate-800/50 transition flex items-center space-x-2">
+            <i class="fa-solid fa-book-bookmark w-4 text-center text-xs shrink-0" aria-hidden="true"></i>
+            <span class="wb-nav-text flex-1">Catalog Product</span>
+            <span class="wb-nav-badge text-[10px] px-1.5 py-0.2 rounded bg-black/20 font-mono" id="sidebar-catalog-badge">--</span>
+          </button>
+
+          <button type="button" onclick="switchTab('ai-models')" id="tab-btn-ai-models" aria-label="AI Models (SYS-04)" title="AI Models (SYS-04)" class="wb-nav-btn w-full text-left px-2.5 py-1.5 rounded-lg text-xs font-medium theme-text-muted hover:bg-slate-100 dark:hover:bg-slate-800/50 transition flex items-center space-x-2">
+            <i class="fa-solid fa-brain w-4 text-center text-xs text-purple-500 shrink-0" aria-hidden="true"></i>
+            <span class="wb-nav-text flex-1">AI Models (SYS-04)</span>
+            <span class="wb-nav-badge text-[10px] px-1.5 py-0.2 rounded bg-purple-500/15 text-purple-600 dark:text-purple-400 font-mono font-bold tabular-nums border border-purple-500/20" id="sidebar-aimodels-badge">3 Online</span>
+          </button>
+
+          <div class="wb-nav-divider"></div>
+          <div class="wb-nav-label wb-nav-group-label">Governance</div>
+
+          <!-- SYSTEM LINKS + MERGED LIVE SERVICE STATUS -->
           <div class="space-y-0.5" id="nav-system-links-wrapper">
             <div class="flex items-center group">
-              <button onclick="switchTab('system-links')" id="tab-btn-system-links" class="flex-1 text-left px-2.5 py-1.5 rounded-lg text-xs font-medium theme-text-muted hover:bg-slate-100 dark:hover:bg-slate-800/50 transition flex items-center space-x-2">
-                <i class="fa-solid fa-arrow-up-right-from-square w-4 text-center text-xs text-indigo-500 group-hover:scale-110 transition-transform"></i>
-                <span class="flex-1">System Links</span>
-                <span class="text-[10px] px-1.5 py-0.2 rounded bg-indigo-500/15 text-indigo-600 dark:text-indigo-400 font-mono font-bold tabular-nums border border-indigo-500/20" id="sidebar-system-links-badge">11</span>
+              <button type="button" onclick="switchTab('system-links')" id="tab-btn-system-links" aria-label="System Links & Service Status" title="System Links & Service Status" class="wb-nav-btn flex-1 text-left px-2.5 py-1.5 rounded-lg text-xs font-medium theme-text-muted hover:bg-slate-100 dark:hover:bg-slate-800/50 transition flex items-center space-x-2">
+                <i class="fa-solid fa-arrow-up-right-from-square w-4 text-center text-xs text-indigo-500 shrink-0" aria-hidden="true"></i>
+                <span class="wb-nav-text flex-1">System Links</span>
+                <span id="sidebar-system-links-health" class="wb-nav-badge inline-flex items-center gap-1 text-[10px] px-1.5 py-0.2 rounded bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 font-mono font-semibold tabular-nums border border-emerald-500/20" title="Live services online">--/--</span>
+                <span class="wb-nav-badge text-[10px] px-1.5 py-0.2 rounded bg-indigo-500/15 text-indigo-600 dark:text-indigo-400 font-mono font-bold tabular-nums border border-indigo-500/20" id="sidebar-system-links-badge">11</span>
               </button>
-              <button type="button" onclick="toggleSidebarSystemLinksSubmenu(event)" title="Toggle Quick External Systems Jump" class="px-2 py-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800/50 transition text-slate-400 hover:text-indigo-500 text-xs shrink-0">
-                <i id="sidebar-system-links-chevron" class="fa-solid fa-chevron-down text-[9px] transition-transform duration-200"></i>
+              <button type="button" onclick="toggleSidebarSystemLinksSubmenu(event)" aria-label="Toggle System Links & Live Status" title="Toggle System Links & Live Status" class="wb-nav-chevron px-2 py-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800/50 transition text-slate-400 hover:text-indigo-500 text-xs shrink-0">
+                <i id="sidebar-system-links-chevron" class="fa-solid fa-chevron-down text-[9px] transition-transform duration-200" aria-hidden="true"></i>
               </button>
             </div>
-            <!-- Quick External System Jump Submenu directly inside Navigation -->
-            <div id="sidebar-system-links-submenu" class="hidden pl-2.5 pr-1 py-1 space-y-0.5 border-l-2 border-indigo-500/40 ml-3.5 my-0.5 max-h-56 overflow-y-auto">
+            <!-- Quick External System Jump + Live Status Submenu -->
+            <div id="sidebar-system-links-submenu" class="hidden pl-2.5 pr-1 py-1 space-y-1 border-l-2 border-indigo-500/40 ml-3.5 my-0.5 max-h-64 overflow-y-auto">
               <!-- Rendered via JS -->
             </div>
           </div>
 
-          <button onclick="switchTab('audit')" id="tab-btn-audit" class="w-full text-left px-2.5 py-1.5 rounded-lg text-xs font-medium theme-text-muted hover:bg-slate-100 dark:hover:bg-slate-800/50 transition flex items-center space-x-2">
-            <i class="fa-solid fa-clock-rotate-left w-4 text-center text-xs"></i>
-            <span class="flex-1">Audit Trail</span>
+          <button type="button" onclick="switchTab('audit')" id="tab-btn-audit" aria-label="Audit Trail" title="Audit Trail" class="wb-nav-btn w-full text-left px-2.5 py-1.5 rounded-lg text-xs font-medium theme-text-muted hover:bg-slate-100 dark:hover:bg-slate-800/50 transition flex items-center space-x-2">
+            <i class="fa-solid fa-clock-rotate-left w-4 text-center text-xs shrink-0" aria-hidden="true"></i>
+            <span class="wb-nav-text flex-1">Audit Trail</span>
           </button>
 
-          <button onclick="switchTab('profiles')" id="tab-btn-profiles" class="w-full text-left px-2.5 py-1.5 rounded-lg text-xs font-medium theme-text-muted hover:bg-slate-100 dark:hover:bg-slate-800/50 transition flex items-center space-x-2 hidden">
-            <i class="fa-solid fa-users-gear w-4 text-center text-xs"></i>
-            <span class="flex-1">Profiles</span>
-            <span class="text-[10px] px-1.5 py-0.2 rounded bg-black/20 font-mono" id="sidebar-profiles-badge">--</span>
+          <button type="button" onclick="switchTab('profiles')" id="tab-btn-profiles" aria-label="Profiles" title="Profiles" class="wb-nav-btn w-full text-left px-2.5 py-1.5 rounded-lg text-xs font-medium theme-text-muted hover:bg-slate-100 dark:hover:bg-slate-800/50 transition flex items-center space-x-2 hidden">
+            <i class="fa-solid fa-users-gear w-4 text-center text-xs shrink-0" aria-hidden="true"></i>
+            <span class="wb-nav-text flex-1">Profiles</span>
+            <span class="wb-nav-badge text-[10px] px-1.5 py-0.2 rounded bg-black/20 font-mono" id="sidebar-profiles-badge">--</span>
           </button>
-        </div>
+        </nav>
       </div>
 
-      <!-- Bottom Section: Services Health, Auto-Sync, Operator & Theme -->
-      <div class="p-2.5 border-t theme-border space-y-2">
-        <!-- Live Service Feeds -->
-        <div class="space-y-1">
-          <div class="px-1 text-[10px] font-bold font-mono tracking-wider theme-text-dim uppercase">Services Live Status</div>
-          <div class="grid grid-cols-2 gap-1 text-[10px] font-mono">
-            <button onclick="navigateToService('airflow')" id="badge-airflow" title="Jump to Apache Airflow (SYS-02)" class="tactile-btn flex items-center justify-between px-2 py-1 rounded border cursor-pointer hover:border-blue-500/60 hover:bg-slate-100 dark:hover:bg-slate-800/80 transition group text-left w-full" style="background: var(--bg-panel); border-color: var(--border-main);">
-              <div class="flex items-center space-x-1.5 min-w-0">
-                <span class="w-1.5 h-1.5 rounded-full bg-slate-400 shrink-0 service-dot"></span>
-                <span class="theme-text-muted truncate font-mono text-[10px] group-hover:text-blue-500 transition-colors">Airflow</span>
-              </div>
-              <i class="fa-solid fa-arrow-right text-[8px] opacity-0 group-hover:opacity-100 text-blue-500 transition-opacity ml-1 shrink-0"></i>
-            </button>
-            <button onclick="navigateToService('clickhouse')" id="badge-clickhouse" title="Jump to ClickHouse OLAP Storage (SYS-05)" class="tactile-btn flex items-center justify-between px-2 py-1 rounded border cursor-pointer hover:border-blue-500/60 hover:bg-slate-100 dark:hover:bg-slate-800/80 transition group text-left w-full" style="background: var(--bg-panel); border-color: var(--border-main);">
-              <div class="flex items-center space-x-1.5 min-w-0">
-                <span class="w-1.5 h-1.5 rounded-full bg-slate-400 shrink-0 service-dot"></span>
-                <span class="theme-text-muted truncate font-mono text-[10px] group-hover:text-blue-500 transition-colors">ClickHouse</span>
-              </div>
-              <i class="fa-solid fa-arrow-right text-[8px] opacity-0 group-hover:opacity-100 text-blue-500 transition-opacity ml-1 shrink-0"></i>
-            </button>
-            <button onclick="navigateToService('minio')" id="badge-minio" title="Jump to MinIO Lakehouse Storage (SYS-05)" class="tactile-btn flex items-center justify-between px-2 py-1 rounded border cursor-pointer hover:border-blue-500/60 hover:bg-slate-100 dark:hover:bg-slate-800/80 transition group text-left w-full" style="background: var(--bg-panel); border-color: var(--border-main);">
-              <div class="flex items-center space-x-1.5 min-w-0">
-                <span class="w-1.5 h-1.5 rounded-full bg-slate-400 shrink-0 service-dot"></span>
-                <span class="theme-text-muted truncate font-mono text-[10px] group-hover:text-blue-500 transition-colors">MinIO</span>
-              </div>
-              <i class="fa-solid fa-arrow-right text-[8px] opacity-0 group-hover:opacity-100 text-blue-500 transition-opacity ml-1 shrink-0"></i>
-            </button>
-            <button onclick="navigateToService('wsis')" id="badge-wsis" title="Jump to WebSocket Ingestion Service (WSIS)" class="tactile-btn flex items-center justify-between px-2 py-1 rounded border cursor-pointer hover:border-blue-500/60 hover:bg-slate-100 dark:hover:bg-slate-800/80 transition group text-left w-full" style="background: var(--bg-panel); border-color: var(--border-main);">
-              <div class="flex items-center space-x-1.5 min-w-0">
-                <span class="w-1.5 h-1.5 rounded-full bg-slate-400 shrink-0 service-dot"></span>
-                <span class="theme-text-muted truncate font-mono text-[10px] group-hover:text-blue-500 transition-colors">WSIS</span>
-              </div>
-              <i class="fa-solid fa-arrow-right text-[8px] opacity-0 group-hover:opacity-100 text-blue-500 transition-opacity ml-1 shrink-0"></i>
-            </button>
-            <button onclick="navigateToService('aimodels')" id="badge-aimodels" title="Jump to AI Models & Governance (SYS-04)" class="tactile-btn flex items-center justify-between px-2 py-1 rounded border cursor-pointer hover:border-purple-500/60 hover:bg-slate-100 dark:hover:bg-slate-800/80 transition group text-left w-full" style="background: var(--bg-panel); border-color: var(--border-main);">
-              <div class="flex items-center space-x-1.5 min-w-0">
-                <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 shrink-0 service-dot"></span>
-                <span class="theme-text-muted truncate font-mono text-[10px] group-hover:text-purple-500 transition-colors">AI Models</span>
-              </div>
-              <i class="fa-solid fa-arrow-right text-[8px] opacity-0 group-hover:opacity-100 text-purple-500 transition-opacity ml-1 shrink-0"></i>
-            </button>
-            <button onclick="navigateToService('sys06')" id="badge-sys06" title="Jump to Notification & Alert Center (SYS-06)" class="tactile-btn flex items-center justify-between px-2 py-1 rounded border cursor-pointer hover:border-yellow-500/60 hover:bg-slate-100 dark:hover:bg-slate-800/80 transition group text-left w-full" style="background: var(--bg-panel); border-color: var(--border-main);">
-              <div class="flex items-center space-x-1.5 min-w-0">
-                <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 shrink-0 service-dot"></span>
-                <span class="theme-text-muted truncate font-mono text-[10px] group-hover:text-yellow-500 transition-colors">Alerts (SYS-06)</span>
-              </div>
-              <i class="fa-solid fa-arrow-right text-[8px] opacity-0 group-hover:opacity-100 text-yellow-500 transition-opacity ml-1 shrink-0"></i>
-            </button>
-          </div>
-        </div>
-
-        <!-- Auto-Sync Interval & Pause/Resume Control -->
-        <div class="flex items-center justify-between px-2 py-1 rounded border text-[10px] font-mono" style="background: var(--bg-panel); border-color: var(--border-main);">
-          <div class="flex items-center space-x-1.5">
-            <button id="btn-toggle-autosync" onclick="toggleAutoSyncPause()" title="Pause/Resume Auto-Sync" class="tactile-btn flex items-center justify-center focus:outline-none transition">
-              <span id="live-indicator" class="w-2 h-2 rounded-full bg-emerald-500 pulse-live"></span>
-            </button>
-            <span class="theme-text-muted">Auto-Sync:</span>
-          </div>
-          <div class="flex items-center space-x-1.5">
-            <select id="realtime-interval" onchange="changeRealtimeInterval()" class="bg-transparent font-semibold focus:outline-none cursor-pointer text-emerald-600 dark:text-emerald-400">
-              <option value="0">Off (Manual)</option>
-              <option value="10000">10s</option>
-              <option value="30000" selected>30s</option>
-              <option value="60000">1m</option>
-              <option value="300000">5m</option>
-            </select>
-            <button id="btn-sync-pause-icon" onclick="toggleAutoSyncPause()" title="Pause/Resume Auto-Sync" class="tactile-btn px-1 py-0.5 rounded text-[10px] text-slate-400 hover:text-emerald-400 border border-transparent hover:border-slate-600 transition">
-              <i class="fa-solid fa-pause"></i>
-            </button>
-          </div>
-        </div>
-
-        <!-- Operator Badge & Theme Toggle -->
-        <div class="flex items-center justify-between p-1.5 rounded-lg border" style="background: var(--bg-panel); border-color: var(--border-main);">
-          <div class="flex items-center space-x-1.5 min-w-0">
+      <!-- Bottom Section: Operator & Theme (Services Live Status merged into System Links; Auto-Sync moved to Header) -->
+      <div class="p-2.5 border-t theme-border">
+        <div class="wb-sidebar-footer flex items-center justify-between p-1.5 rounded-lg border" style="background: var(--bg-panel); border-color: var(--border-main);">
+          <div class="wb-user-meta flex items-center space-x-1.5 min-w-0">
             <div class="w-6 h-6 rounded-full bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-center text-emerald-500 text-xs font-bold flex-shrink-0">
-              <i class="fa-solid fa-user-shield text-[10px]"></i>
+              <i class="fa-solid fa-user-shield text-[10px]" aria-hidden="true"></i>
             </div>
             <div class="truncate leading-tight">
-              <div id="user-display" class="text-[11px] font-semibold text-emerald-600 dark:text-emerald-400 truncate">nhfinanceadmin</div>
+              <div id="user-display" class="text-[11px] font-semibold text-emerald-600 dark:text-emerald-400 truncate">—</div>
               <div id="user-role-display" class="text-[9px] theme-text-dim">Administrator</div>
             </div>
           </div>
-          <div class="flex items-center space-x-1 flex-shrink-0">
-            <!-- Theme Toggle: Half Sun Half Moon -->
-            <button onclick="toggleTheme()" id="theme-toggle-btn" title="Toggle Light / Dark Mode" class="tactile-btn p-1 rounded border flex items-center justify-center transition" style="background: var(--bg-panel); border-color: var(--border-main); color: var(--text-primary);">
-              <svg class="w-3 h-3" viewBox="0 0 24 24" fill="currentColor">
+          <div class="wb-footer-actions flex items-center space-x-1 flex-shrink-0">
+            <button type="button" onclick="toggleTheme()" id="theme-toggle-btn" aria-label="Toggle Light or Dark Mode" title="Toggle Light / Dark Mode" class="tactile-btn p-1.5 rounded border flex items-center justify-center transition" style="background: var(--bg-surface); border-color: var(--border-main); color: var(--text-primary);">
+              <svg class="w-3 h-3" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
                 <path d="M12 2l2.3 3.3 3.9-.7.7 3.9L22 12l-3.1 2.5.7 3.9-3.9-.7L12 22l-2.3-3.3-3.9.7-.7-3.9L2 12l3.1-2.5-.7-3.9 3.9.7L12 2z" opacity="0.35"/>
                 <path d="M12 5.5A6.5 6.5 0 0 0 12 18.5a6.5 6.5 0 0 1 0-13z"/>
               </svg>
             </button>
-            <!-- Logout Button -->
-            <button onclick="handleLogout()" title="Logout" class="tactile-btn p-1 rounded border hover:text-rose-500 transition" style="background: var(--bg-panel); border-color: var(--border-main); color: var(--text-muted);">
-              <i class="fa-solid fa-arrow-right-from-bracket text-[11px]"></i>
+            <button type="button" onclick="handleLogout()" aria-label="Logout" title="Logout" class="tactile-btn p-1.5 rounded border hover:text-rose-500 transition" style="background: var(--bg-surface); border-color: var(--border-main); color: var(--text-muted);">
+              <i class="fa-solid fa-arrow-right-from-bracket text-[11px]" aria-hidden="true"></i>
             </button>
           </div>
         </div>
-
       </div>
     </aside>
 
     <!-- RIGHT CONTENT WORKSPACE -->
     <div id="workspace-container" class="flex-1 flex flex-col min-w-0 h-full overflow-hidden">
       
-      <!-- TOP STATUS / BREADCRUMB BAR -->
-      <header class="flex-shrink-0 z-20 theme-surface border-b px-4 sm:px-6 py-2.5 flex items-center justify-between gap-2">
-        <div class="flex items-center space-x-2 min-w-0">
-          <button onclick="toggleSidebar()" class="tactile-btn p-1.5 rounded border theme-border mr-1 text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200" title="Toggle Sidebar">
-            <i class="fa-solid fa-bars text-xs"></i>
-          </button>
-          <span class="text-xs theme-text-muted font-mono hidden sm:inline shrink-0">Gateway /</span>
-          <span id="breadcrumb-title" class="text-sm font-bold tracking-tight text-primary truncate">Control Matrix</span>
+      <!-- 2-TIER HORIZONTAL TOP NAVIGATION & UTILITY BAR -->
+      <header class="wb-topnav flex-shrink-0">
+        <!-- Row 1: Brand + Top-Level Groups + Utilities -->
+        <div class="wb-topnav-row1">
+          <div class="flex items-center gap-3 min-w-0">
+            <!-- Sidebar toggle (visible in Legacy Sidebar mode) -->
+            <button type="button" onclick="toggleSidebar()" aria-label="Collapse or expand navigation" title="Collapse / Expand Navigation" class="wb-topnav-railonly tactile-btn p-1.5 rounded border theme-border text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200">
+              <i class="fa-solid fa-bars text-xs" aria-hidden="true"></i>
+            </button>
+
+            <!-- Brand (visible in Top-Nav mode) -->
+            <button type="button" onclick="switchTab('home')" class="wb-topnav-toponly flex items-center gap-2 shrink-0 text-left">
+              <span class="w-6 h-6 rounded bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-emerald-500 text-xs">
+                <i class="fa-solid fa-wave-square" aria-hidden="true"></i>
+              </span>
+              <span class="font-mono text-xs font-bold tracking-wider text-primary uppercase">NHFinance</span>
+            </button>
+
+            <!-- Top-Level Group Pills -->
+            <nav aria-label="Primary" class="wb-topnav-toponly wb-topnav-groups">
+              <button type="button" onclick="selectTopNavGroup('home')" id="topgrp-home" class="wb-group-pill">Home</button>
+              <button type="button" onclick="selectTopNavGroup('operations')" id="topgrp-operations" class="wb-group-pill">Operations</button>
+              <button type="button" onclick="selectTopNavGroup('data')" id="topgrp-data" class="wb-group-pill">Data &amp; Models</button>
+              <button type="button" onclick="selectTopNavGroup('governance')" id="topgrp-governance" class="wb-group-pill">Governance</button>
+            </nav>
+
+            <!-- Breadcrumb (shown in Legacy Sidebar mode) -->
+            <div class="wb-topnav-railonly flex items-center gap-2 min-w-0">
+              <span class="text-xs theme-text-muted font-mono hidden sm:inline shrink-0">Gateway /</span>
+              <span id="breadcrumb-title" class="text-sm font-bold tracking-tight text-primary truncate">Control Matrix</span>
+            </div>
+          </div>
+
+          <!-- Right Utility Cluster -->
+          <div class="flex items-center gap-2 shrink-0">
+            <button type="button" onclick="openCommandPalette()" aria-label="Jump to (Ctrl+K)" title="Jump to (Ctrl+K)" class="wb-jump-pill hidden md:inline-flex">
+              <i class="fa-solid fa-magnifying-glass text-[10px]" aria-hidden="true"></i>
+              <span>Jump to</span>
+              <kbd class="text-[10px] px-1.5 py-0.2 rounded border theme-border font-mono">Ctrl K</kbd>
+            </button>
+
+            <button type="button" onclick="toggleNavMode()" id="btn-nav-mode" aria-label="Switch navigation layout" title="Switch between Top Nav and Legacy Sidebar" class="tactile-btn hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded text-xs border font-mono theme-text-muted hover:text-primary" style="background: var(--bg-panel); border-color: var(--border-main);">
+              <i class="fa-solid fa-table-columns text-[10px]" aria-hidden="true"></i>
+              <span id="nav-mode-label">Legacy Sidebar</span>
+            </button>
+
+            <!-- Auto-Sync Control -->
+            <div class="hidden sm:flex items-center space-x-1.5 px-2 py-1 rounded border text-[11px] font-mono" style="background: var(--bg-panel); border-color: var(--border-main);">
+              <button type="button" id="btn-toggle-autosync" onclick="toggleAutoSyncPause()" aria-label="Pause or resume Auto-Sync" title="Pause/Resume Auto-Sync" class="tactile-btn flex items-center justify-center transition">
+                <span id="live-indicator" class="w-2 h-2 rounded-full bg-emerald-500 pulse-live"></span>
+              </button>
+              <label for="realtime-interval" class="sr-only">Auto-Sync interval</label>
+              <select id="realtime-interval" onchange="changeRealtimeInterval()" class="bg-transparent font-semibold cursor-pointer text-emerald-600 dark:text-emerald-400">
+                <option value="0">Off</option>
+                <option value="10000">10s</option>
+                <option value="30000" selected>30s</option>
+                <option value="60000">1m</option>
+                <option value="300000">5m</option>
+              </select>
+              <button type="button" id="btn-sync-pause-icon" onclick="toggleAutoSyncPause()" aria-label="Toggle Auto-Sync pause" title="Pause/Resume Auto-Sync" class="tactile-btn px-1 py-0.5 rounded text-[10px] theme-text-muted hover:text-emerald-500 transition">
+                <i class="fa-solid fa-pause" aria-hidden="true"></i>
+              </button>
+            </div>
+
+            <button type="button" onclick="manualRefreshAll()" aria-label="Scan Feeds" title="Refresh feeds" class="tactile-btn px-2.5 py-1 rounded text-xs border flex items-center space-x-1.5 font-mono" style="background: var(--bg-panel); border-color: var(--border-main); color: var(--text-primary);">
+              <i id="scan-icon" class="fa-solid fa-arrows-rotate text-blue-500 text-[10px]" aria-hidden="true"></i>
+              <span class="text-xs hidden lg:inline">Scan</span>
+            </button>
+
+            <button type="button" onclick="toggleTheme()" aria-label="Toggle Light or Dark Mode" title="Toggle Light / Dark Mode" class="wb-topnav-toponly tactile-btn p-1.5 rounded border flex items-center justify-center" style="background: var(--bg-panel); border-color: var(--border-main); color: var(--text-primary);">
+              <i class="fa-solid fa-circle-half-stroke text-xs" aria-hidden="true"></i>
+            </button>
+
+            <button type="button" id="wb-profile-btn" popovertarget="wb-profile-popover" onclick="syncProfilePopover()" aria-label="Operator profile menu" title="Operator Profile" class="wb-topnav-toponly tactile-btn w-7 h-7 rounded-full border flex items-center justify-center text-xs" style="background: var(--bg-panel); border-color: var(--border-main); color: var(--text-primary);">
+              <i class="fa-solid fa-user text-[11px]" aria-hidden="true"></i>
+            </button>
+            <div id="wb-profile-popover" popover="auto" class="wb-popover p-2 space-y-1 text-left">
+              <div class="px-2 py-1.5 border-b theme-border">
+                <div id="topnav-user-display" class="text-xs font-bold text-primary truncate">—</div>
+                <div id="topnav-user-role" class="text-[10px] theme-text-dim font-mono truncate">—</div>
+              </div>
+              <button type="button" onclick="openPermissionsDialog()" class="wb-popover-item w-full text-left justify-start">
+                <i class="fa-solid fa-shield-halved text-[11px] theme-text-muted w-4 text-center" aria-hidden="true"></i>
+                <span>My permissions</span>
+              </button>
+              <button type="button" id="btn-density-toggle" onclick="toggleDensityMode()" class="wb-popover-item w-full text-left justify-start">
+                <i class="fa-solid fa-compress text-[11px] theme-text-muted w-4 text-center" aria-hidden="true"></i>
+                <span>Density: <strong id="density-label">Compact</strong></span>
+              </button>
+              <button type="button" onclick="handleLogout()" class="wb-popover-item w-full text-left justify-start text-rose-500">
+                <i class="fa-solid fa-arrow-right-from-bracket text-[11px] w-4 text-center" aria-hidden="true"></i>
+                <span>Logout</span>
+              </button>
+            </div>
+          </div>
         </div>
 
-        <div class="flex items-center space-x-3">
-          <button onclick="manualRefreshAll()" title="Refresh feeds" class="tactile-btn px-2.5 py-1 rounded text-xs border flex items-center space-x-1.5 font-mono" style="background: var(--bg-panel); border-color: var(--border-main); color: var(--text-primary);">
-            <i id="scan-icon" class="fa-solid fa-arrows-rotate text-blue-500 text-[10px]"></i>
-            <span class="text-xs">Scan Feeds</span>
-          </button>
+        <!-- Row 2: Contextual Sub-Navigation Strip (Top-Nav mode only) -->
+        <div id="wb-topnav-row2" class="wb-topnav-toponly wb-topnav-row2">
+          <nav aria-label="Section" id="wb-subnav-links" class="wb-subnav-links">
+            <!-- Operations -->
+            <button type="button" data-group="operations" data-tab="matrix" onclick="switchTab('matrix')" class="wb-subnav-btn">Control Matrix</button>
+            <button type="button" data-group="operations" data-tab="airflow" onclick="switchTab('airflow')" class="wb-subnav-btn">Airflow DAGs</button>
+            <button type="button" data-group="operations" data-tab="traces" onclick="switchTab('traces')" class="wb-subnav-btn">Trace Pipelines</button>
+            <button type="button" data-group="operations" data-tab="wsis" onclick="switchTab('wsis')" class="wb-subnav-btn">WSIS Live Stream</button>
 
-          <div class="flex items-center space-x-1.5 text-xs font-mono theme-text-muted px-2.5 py-1 rounded border" style="background: var(--bg-panel); border-color: var(--border-main);">
-            <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
-            <span id="live-clock">--:--:-- GMT+7</span>
+            <!-- Data & Models -->
+            <button type="button" data-group="data" data-tab="schedules" onclick="switchTab('schedules')" class="wb-subnav-btn">Collect Schedules</button>
+            <button type="button" data-group="data" data-tab="trading-pairs" onclick="switchTab('trading-pairs')" class="wb-subnav-btn">Trading Pair lists</button>
+            <button type="button" data-group="data" data-tab="lakehouse" onclick="switchTab('lakehouse')" class="wb-subnav-btn">Lakehouse Data</button>
+            <button type="button" data-group="data" data-tab="catalog" onclick="switchTab('catalog')" class="wb-subnav-btn">Catalog Product</button>
+            <button type="button" data-group="data" data-tab="ai-models" onclick="switchTab('ai-models')" class="wb-subnav-btn">AI Models (SYS-04)</button>
+
+            <!-- Governance -->
+            <button type="button" data-group="governance" data-tab="system-links" onclick="switchTab('system-links')" class="wb-subnav-btn">System Links</button>
+            <button type="button" data-group="governance" data-tab="audit" onclick="switchTab('audit')" class="wb-subnav-btn">Audit Trail</button>
+            <button type="button" data-group="governance" data-tab="profiles" onclick="switchTab('profiles')" class="wb-subnav-btn">Profiles</button>
+          </nav>
+
+          <div class="flex items-center gap-2 shrink-0">
+            <button type="button" id="wb-syslinks-btn" popovertarget="wb-syslinks-popover" onclick="renderTopNavSysLinks()" class="wb-subnav-btn font-mono text-[11px] border theme-border" style="background: var(--bg-surface);">
+              <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+              <span>Services</span>
+              <span id="topnav-syslinks-health" class="font-bold tabular-nums">--/--</span>
+              <i class="fa-solid fa-chevron-down text-[9px]" aria-hidden="true"></i>
+            </button>
+            <div id="wb-syslinks-popover" popover="auto" class="wb-popover p-2 space-y-1 min-w-[15rem]">
+              <div id="wb-syslinks-popover-body" class="space-y-0.5 text-xs"></div>
+            </div>
+
+            <div class="flex items-center space-x-1.5 text-[11px] font-mono theme-text-muted px-2 py-0.5 rounded border tabular-nums" style="background: var(--bg-surface); border-color: var(--border-main);">
+              <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+              <span id="live-clock">--:--:-- GMT+7</span>
+            </div>
           </div>
         </div>
       </header>
@@ -593,57 +632,57 @@
         <!-- 4 KPI Summary Cards -->
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5 font-mono">
           <!-- Card 1: Failing -->
-          <div class="theme-surface rounded-xl border p-4 shadow-sm flex items-center justify-between" style="border-color: var(--border-main);">
+          <div class="wb-surface p-4 flex items-center justify-between">
             <div class="space-y-1">
               <div class="flex items-center space-x-2 text-xs font-semibold theme-text-muted">
-                <span class="w-2.5 h-2.5 rounded-full bg-rose-500 shrink-0"></span>
+                <span id="kpi-failing-dot" class="w-2.5 h-2.5 rounded-full bg-rose-500 shrink-0"></span>
                 <span>Failing</span>
               </div>
-              <div class="text-3xl font-extrabold tracking-tight text-primary tabular-nums" id="kpi-failing-count">2,537</div>
+              <div class="text-3xl font-extrabold tracking-tight text-primary tabular-nums" id="kpi-failing-count">0</div>
               <div class="text-[11px] theme-text-muted" id="kpi-failing-sub">6 trading pairs, 24 products</div>
             </div>
-            <div class="w-1.5 h-12 rounded-full bg-rose-500 shrink-0"></div>
+            <div id="kpi-failing-bar" class="w-1.5 h-12 rounded-full bg-rose-500 shrink-0"></div>
           </div>
 
           <!-- Card 2: Late -->
-          <div class="theme-surface rounded-xl border p-4 shadow-sm flex items-center justify-between" style="border-color: var(--border-main);">
+          <div class="wb-surface p-4 flex items-center justify-between">
             <div class="space-y-1">
               <div class="flex items-center space-x-2 text-xs font-semibold theme-text-muted">
-                <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 shrink-0"></span>
+                <span id="kpi-late-dot" class="w-2.5 h-2.5 rounded-full bg-amber-500 shrink-0"></span>
                 <span>Late</span>
               </div>
               <div class="text-3xl font-extrabold tracking-tight text-primary tabular-nums" id="kpi-late-count">0</div>
               <div class="text-[11px] text-emerald-600 dark:text-emerald-400 font-semibold" id="kpi-late-sub">nothing late</div>
             </div>
-            <div class="w-1.5 h-12 rounded-full bg-emerald-500/40 shrink-0"></div>
+            <div id="kpi-late-bar" class="w-1.5 h-12 rounded-full bg-amber-500 shrink-0"></div>
           </div>
 
           <!-- Card 3: Done rate -->
-          <div class="theme-surface rounded-xl border p-4 shadow-sm flex items-center justify-between" style="border-color: var(--border-main);">
+          <div class="wb-surface p-4 flex items-center justify-between">
             <div class="space-y-1">
               <div class="flex items-center space-x-2 text-xs font-semibold theme-text-muted">
-                <span class="w-2.5 h-2.5 rounded-full bg-amber-500 shrink-0"></span>
+                <span id="kpi-done-dot" class="w-2.5 h-2.5 rounded-full bg-emerald-500 shrink-0"></span>
                 <span>Done rate</span>
               </div>
-              <div class="text-3xl font-extrabold tracking-tight text-primary tabular-nums" id="kpi-done-rate">82%</div>
-              <div class="text-[11px] theme-text-muted" id="kpi-done-sub">7,431 of 9,171 finished</div>
+              <div class="text-3xl font-extrabold tracking-tight text-primary tabular-nums" id="kpi-done-rate">100%</div>
+              <div class="text-[11px] theme-text-muted" id="kpi-done-sub">0 of 0 finished</div>
             </div>
-            <div class="w-1.5 h-12 rounded-full bg-amber-500 shrink-0"></div>
+            <div id="kpi-done-bar" class="w-1.5 h-12 rounded-full bg-emerald-500/60 shrink-0"></div>
           </div>
 
           <!-- Card 4: Caught up in -->
-          <div class="theme-surface rounded-xl border p-4 shadow-sm flex items-center justify-between" style="border-color: var(--border-main);">
+          <div class="wb-surface p-4 flex items-center justify-between">
             <div class="space-y-1.5">
               <div class="flex items-center space-x-2 text-xs font-semibold theme-text-muted">
-                <span class="w-2.5 h-2.5 rounded-full bg-slate-400 shrink-0"></span>
+                <span id="kpi-sync-dot" class="w-2.5 h-2.5 rounded-full bg-blue-500 shrink-0"></span>
                 <span>Caught up in</span>
               </div>
               <div class="pt-1">
-                <span class="px-2.5 py-1 rounded-md text-xs font-bold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 inline-block">Real-time sync</span>
+                <span class="px-2.5 py-1 rounded-md text-xs font-bold bg-blue-500/10 text-blue-600 dark:text-blue-400 border border-blue-500/20 inline-block">Real-time sync</span>
               </div>
               <div class="text-[11px] theme-text-muted">Telemetry lag &lt; 1s</div>
             </div>
-            <div class="w-1.5 h-12 rounded-full bg-blue-500/30 shrink-0"></div>
+            <div id="kpi-sync-bar" class="w-1.5 h-12 rounded-full bg-blue-500/60 shrink-0"></div>
           </div>
         </div>
 
@@ -1208,114 +1247,103 @@
       <!-- TAB 2: AIRFLOW CONTROLLER & BATCH PIPELINES -->
       <div id="view-airflow" class="space-y-4 hidden">
         
-        <!-- TOP BANNER: 4-TIER ORCHESTRATION ARCHITECTURE -->
-        <div class="theme-surface rounded-xl border p-4 shadow-sm space-y-3.5" style="border-color: var(--border-main);">
-          <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 pb-3 border-b theme-border">
-            <div class="flex items-center space-x-3">
-              <div class="w-10 h-10 rounded-xl bg-blue-500/10 border border-blue-500/30 flex items-center justify-center text-blue-500 text-lg shrink-0">
-                <i class="fa-solid fa-network-wired"></i>
-              </div>
-              <div>
-                <div class="flex items-center space-x-2">
-                  <h3 class="text-sm font-bold tracking-tight text-primary font-mono uppercase">Orchestration & Batch Pipelines</h3>
-                  <span class="text-[10px] font-mono px-2 py-0.5 rounded font-bold bg-blue-500/15 text-blue-600 dark:text-blue-400 border border-blue-500/30">4 Active Tiers</span>
-                </div>
-                <p class="text-xs theme-text-muted mt-0.5">Apache Airflow REST Orchestrator (Port 8085) • Multi-cadence execution: 15-Minute, Hourly, Daily, and Weekly pipelines.</p>
-              </div>
+        <!-- TOP WORKBENCH HEADER & 4-TIER CADENCE STRIP (1-LAYER FLAT) -->
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-3">
+          <div>
+            <div class="flex items-center space-x-2">
+              <h1 class="text-xl font-bold tracking-tight text-primary">Orchestration &amp; Batch Pipelines</h1>
+              <span class="text-[11px] font-mono px-2 py-0.5 rounded font-semibold bg-blue-500/10 text-blue-600 dark:text-blue-400 border border-blue-500/25">4 Active Tiers</span>
             </div>
-
-            <div class="flex items-center space-x-2 shrink-0">
-              <button onclick="loadAirflowDAGs()" class="tactile-btn px-2.5 py-1.5 rounded border text-xs font-mono font-semibold flex items-center space-x-1.5 transition text-emerald-600 dark:text-emerald-400" style="background: var(--bg-panel); border-color: var(--border-main);">
-                <i class="fa-solid fa-rotate text-[11px]"></i>
-                <span>Refresh</span>
-              </button>
-              <a href="http://localhost:8085" target="_blank" rel="noopener noreferrer" class="tactile-btn px-3 py-1.5 rounded text-xs border flex items-center space-x-1.5 font-mono bg-blue-600 text-white hover:bg-blue-500 border-blue-600 shadow-sm">
-                <span>Airflow Webserver</span>
-                <i class="fa-solid fa-arrow-up-right-from-square text-[10px]"></i>
-              </a>
-            </div>
+            <p class="text-xs theme-text-muted mt-1">Apache Airflow REST Orchestrator • Multi-cadence execution across 15-Minute, Hourly, Daily, and Weekly pipelines.</p>
           </div>
 
-          <!-- 4-Tier Architecture Summary Cards (Ordered 1 to 4) -->
-          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 font-mono text-xs">
-            <!-- 1. Hourly Aggregation & ETL -->
-            <div class="p-3 rounded-lg border theme-border space-y-1.5 tactile-card" style="background: var(--bg-panel);">
-              <div class="flex items-center justify-between">
-                <span class="text-[10px] font-bold text-blue-600 dark:text-blue-400 uppercase tracking-wider flex items-center gap-1.5">
-                  <i class="fa-solid fa-clock text-[10px]"></i>1. Hourly ETL
-                </span>
-                <span class="px-1.5 py-0.2 rounded text-[9px] font-bold bg-blue-500/10 text-blue-500 border border-blue-500/20">Active</span>
-              </div>
-              <div class="text-xs font-bold text-primary truncate" title="01_binance_klines_etl_dag">01_klines_etl</div>
-              <div class="text-[10px] theme-text-muted">Cron: <strong class="text-primary">@hourly</strong> • Resampling & Indicators</div>
-            </div>
-
-            <!-- 2. Daily AI/ML Model Retraining -->
-            <div class="p-3 rounded-lg border theme-border space-y-1.5 tactile-card" style="background: var(--bg-panel);">
-              <div class="flex items-center justify-between">
-                <span class="text-[10px] font-bold text-purple-600 dark:text-purple-400 uppercase tracking-wider flex items-center gap-1.5">
-                  <i class="fa-solid fa-brain text-[10px]"></i>2. Daily AI/ML
-                </span>
-                <span class="px-1.5 py-0.2 rounded text-[9px] font-bold bg-purple-500/10 text-purple-500 border border-purple-500/20">Active</span>
-              </div>
-              <div class="text-xs font-bold text-primary truncate" title="02_ml_model_retrain_dag">02_ml_retrain</div>
-              <div class="text-[10px] theme-text-muted">Cron: <strong class="text-primary">@daily</strong> • Volatility Models</div>
-            </div>
-
-            <!-- 3. Weekly Storage Maintenance -->
-            <div class="p-3 rounded-lg border theme-border space-y-1.5 tactile-card" style="background: var(--bg-panel);">
-              <div class="flex items-center justify-between">
-                <span class="text-[10px] font-bold text-amber-600 dark:text-amber-400 uppercase tracking-wider flex items-center gap-1.5">
-                  <i class="fa-solid fa-screwdriver-wrench text-[10px]"></i>3. Weekly Storage
-                </span>
-                <span class="px-1.5 py-0.2 rounded text-[9px] font-bold bg-amber-500/10 text-amber-500 border border-amber-500/20">Active</span>
-              </div>
-              <div class="text-xs font-bold text-primary truncate" title="03_lakehouse_maintenance_dag">03_lakehouse_maint</div>
-              <div class="text-[10px] theme-text-muted">Cron: <strong class="text-primary">@weekly</strong> • Optimize Final</div>
-            </div>
-
-            <!-- 4. 15-Min Near-Realtime Ingestion -->
-            <div class="p-3 rounded-lg border theme-border space-y-1.5 tactile-card" style="background: var(--bg-panel);">
-              <div class="flex items-center justify-between">
-                <span class="text-[10px] font-bold text-emerald-600 dark:text-emerald-400 uppercase tracking-wider flex items-center gap-1.5">
-                  <i class="fa-solid fa-bolt text-[10px]"></i>4. 15-Min Ingestion
-                </span>
-                <span class="px-1.5 py-0.2 rounded text-[9px] font-bold bg-emerald-500/10 text-emerald-500 border border-emerald-500/20">Active</span>
-              </div>
-              <div class="text-xs font-bold text-primary truncate" title="04_binance_market_metrics_15m_dag">04_market_metrics_15m</div>
-              <div class="text-[10px] theme-text-muted">Cron: <strong class="text-primary">*/15 * * * *</strong> • 4 Products</div>
-            </div>
-          </div>
-
-          <!-- Tier Filter Tabs (Ordered 1 to 4) -->
-          <div class="flex flex-wrap items-center justify-between gap-2 pt-1 border-t theme-border text-xs font-mono">
-            <div class="flex flex-wrap items-center gap-1.5" id="airflow-filter-buttons">
-              <button onclick="filterAirflowDags('ALL')" id="airflow-filter-ALL" class="px-2.5 py-1 rounded-md text-[11px] font-bold transition bg-blue-600 text-white shadow-sm">
-                All Cadences (4)
-              </button>
-              <button onclick="filterAirflowDags('hourly')" id="airflow-filter-hourly" class="px-2.5 py-1 rounded-md text-[11px] font-medium transition text-blue-600 dark:text-blue-400 hover:bg-blue-500/10">
-                1. Hourly Aggregation (1)
-              </button>
-              <button onclick="filterAirflowDags('daily')" id="airflow-filter-daily" class="px-2.5 py-1 rounded-md text-[11px] font-medium transition text-purple-600 dark:text-purple-400 hover:bg-purple-500/10">
-                2. Daily AI/ML (1)
-              </button>
-              <button onclick="filterAirflowDags('weekly')" id="airflow-filter-weekly" class="px-2.5 py-1 rounded-md text-[11px] font-medium transition text-amber-600 dark:text-amber-400 hover:bg-amber-500/10">
-                3. Weekly Maintenance (1)
-              </button>
-              <button onclick="filterAirflowDags('ingestion')" id="airflow-filter-ingestion" class="px-2.5 py-1 rounded-md text-[11px] font-medium transition text-emerald-600 dark:text-emerald-400 hover:bg-emerald-500/10">
-                4. 15-Min Ingestion (1)
-              </button>
-            </div>
-
-            <div class="flex items-center space-x-1.5 text-[11px] theme-text-dim">
-              <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
-              <span>Airflow Scheduler Healthy</span>
-            </div>
+          <div class="flex items-center space-x-2 shrink-0">
+            <button type="button" onclick="loadAirflowDAGs()" class="tactile-btn px-3 py-1.5 rounded border text-xs font-mono font-semibold flex items-center space-x-1.5 transition text-emerald-600 dark:text-emerald-400" style="background: var(--bg-surface); border-color: var(--border-main);">
+              <i class="fa-solid fa-rotate text-[11px]" aria-hidden="true"></i>
+              <span>Refresh</span>
+            </button>
+            <a href="http://localhost:8085" target="_blank" rel="noopener noreferrer" class="wb-action tactile-btn px-3 py-1.5 rounded text-xs border flex items-center space-x-1.5 font-mono bg-blue-600 text-white hover:bg-blue-500 border-blue-600">
+              <span>Airflow Webserver</span>
+              <i class="fa-solid fa-arrow-up-right-from-square text-[10px]" aria-hidden="true"></i>
+            </a>
           </div>
         </div>
 
-        <!-- DAG Cards Container -->
-        <div id="airflow-dags-list" class="space-y-3 font-mono">
+        <!-- 4-Tier Cadence Summary Strip (Hairline-separated, zero card-in-card) -->
+        <div class="wb-cadence-strip font-mono text-xs">
+          <div class="wb-cadence-cell space-y-1">
+            <div class="flex items-center justify-between">
+              <span class="text-[11px] font-semibold text-blue-600 dark:text-blue-400 flex items-center gap-1.5">
+                <i class="fa-solid fa-clock text-[10px]" aria-hidden="true"></i>1. Hourly ETL
+              </span>
+              <span class="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-blue-500/10 text-blue-600 dark:text-blue-400">Active</span>
+            </div>
+            <div class="text-xs font-bold text-primary truncate">01_klines_etl</div>
+            <div class="text-[11px] theme-text-muted">Hourly • Resampling &amp; Indicators</div>
+          </div>
+
+          <div class="wb-cadence-cell space-y-1">
+            <div class="flex items-center justify-between">
+              <span class="text-[11px] font-semibold text-purple-600 dark:text-purple-400 flex items-center gap-1.5">
+                <i class="fa-solid fa-brain text-[10px]" aria-hidden="true"></i>2. Daily AI/ML
+              </span>
+              <span class="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-purple-500/10 text-purple-600 dark:text-purple-400">Active</span>
+            </div>
+            <div class="text-xs font-bold text-primary truncate">02_ml_retrain</div>
+            <div class="text-[11px] theme-text-muted">Daily • Volatility Models</div>
+          </div>
+
+          <div class="wb-cadence-cell space-y-1">
+            <div class="flex items-center justify-between">
+              <span class="text-[11px] font-semibold text-amber-600 dark:text-amber-400 flex items-center gap-1.5">
+                <i class="fa-solid fa-screwdriver-wrench text-[10px]" aria-hidden="true"></i>3. Weekly Storage
+              </span>
+              <span class="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-amber-500/10 text-amber-600 dark:text-amber-400">Active</span>
+            </div>
+            <div class="text-xs font-bold text-primary truncate">03_lakehouse_maint</div>
+            <div class="text-[11px] theme-text-muted">Weekly • Optimize Final</div>
+          </div>
+
+          <div class="wb-cadence-cell space-y-1">
+            <div class="flex items-center justify-between">
+              <span class="text-[11px] font-semibold text-emerald-600 dark:text-emerald-400 flex items-center gap-1.5">
+                <i class="fa-solid fa-bolt text-[10px]" aria-hidden="true"></i>4. 15-Min Ingestion
+              </span>
+              <span class="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400">Active</span>
+            </div>
+            <div class="text-xs font-bold text-primary truncate">04_market_metrics_15m</div>
+            <div class="text-[11px] theme-text-muted">Every 15 mins • 4 Products</div>
+          </div>
+        </div>
+
+        <!-- Tier Filter Bar -->
+        <div class="flex flex-wrap items-center justify-between gap-2 py-2 border-b theme-border text-xs font-mono">
+          <div class="flex flex-wrap items-center gap-1.5" id="airflow-filter-buttons">
+            <button type="button" onclick="filterAirflowDags('ALL')" id="airflow-filter-ALL" class="px-2.5 py-1 rounded-md text-[11px] font-bold transition bg-blue-600 text-white shadow-sm">
+              All Cadences (4)
+            </button>
+            <button type="button" onclick="filterAirflowDags('hourly')" id="airflow-filter-hourly" class="px-2.5 py-1 rounded-md text-[11px] font-medium transition text-blue-600 dark:text-blue-400 hover:bg-blue-500/10">
+              1. Hourly Aggregation (1)
+            </button>
+            <button type="button" onclick="filterAirflowDags('daily')" id="airflow-filter-daily" class="px-2.5 py-1 rounded-md text-[11px] font-medium transition text-purple-600 dark:text-purple-400 hover:bg-purple-500/10">
+              2. Daily AI/ML (1)
+            </button>
+            <button type="button" onclick="filterAirflowDags('weekly')" id="airflow-filter-weekly" class="px-2.5 py-1 rounded-md text-[11px] font-medium transition text-amber-600 dark:text-amber-400 hover:bg-amber-500/10">
+              3. Weekly Maintenance (1)
+            </button>
+            <button type="button" onclick="filterAirflowDags('ingestion')" id="airflow-filter-ingestion" class="px-2.5 py-1 rounded-md text-[11px] font-medium transition text-emerald-600 dark:text-emerald-400 hover:bg-emerald-500/10">
+              4. 15-Min Ingestion (1)
+            </button>
+          </div>
+
+          <div class="flex items-center space-x-1.5 text-[11px] theme-text-muted">
+            <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+            <span>Airflow Scheduler Healthy</span>
+          </div>
+        </div>
+
+        <!-- DAG Table Container -->
+        <div id="airflow-dags-list" class="font-mono">
           <!-- Injected dynamically by loadAirflowDAGs() -->
         </div>
 
@@ -4779,7 +4807,9 @@
       syncIntervalMs = parseInt(select.value, 10);
       localStorage.setItem("admin_portal_sync_interval", String(syncIntervalMs));
       isAutoSyncPaused = false;
+      if (select) select.blur();
       setupAutoSync();
+      if (syncIntervalMs > 0) triggerRealtimeTick();
       showToast(`Auto-Sync interval: ${syncIntervalMs === 0 ? 'Off (Manual)' : (syncIntervalMs >= 60000 ? (syncIntervalMs/60000) + 'm' : (syncIntervalMs/1000) + 's')}`, "success");
     }
 
@@ -4790,9 +4820,9 @@
       );
       if (activeModals.length > 0) return true;
 
-      // 2. If user is actively typing in an input or selecting in a dropdown, DO NOT disturb
+      // 2. If user is actively typing in an input or selecting in a form dropdown, DO NOT disturb
       const activeEl = document.activeElement;
-      if (activeEl && ["INPUT", "SELECT", "TEXTAREA"].includes(activeEl.tagName)) {
+      if (activeEl && activeEl.id !== "realtime-interval" && ["INPUT", "SELECT", "TEXTAREA"].includes(activeEl.tagName)) {
         return true;
       }
       return false;
@@ -4802,16 +4832,19 @@
       if (isAutoSyncPaused || syncIntervalMs === 0) return;
       if (isUserActivelyInteracting()) return;
 
-      // 1. Scan background services health (Airflow, ClickHouse, MinIO, WSIS) in sidebar
+      // 1. Scan background services health
       scanSystemStatus();
 
-      // 2. Control Matrix: dynamically update slots and execution states in real-time
-      if (activeTab === "matrix") {
+      // 2. Refresh active live view silently
+      if (activeTab === "home" && typeof loadHomeDashboard === "function") {
+        loadHomeDashboard(true);
+      } else if (activeTab === "matrix") {
         loadMatrix(true);
-      }
-
-      // 3. Only the dedicated WSIS live streaming tab updates its streaming match-rate widget
-      if (activeTab === "wsis") {
+      } else if (activeTab === "airflow") {
+        loadAirflowDAGs(true);
+      } else if (activeTab === "traces") {
+        loadPipelineTraces(true);
+      } else if (activeTab === "wsis") {
         loadWSIS();
       }
     }
@@ -5052,12 +5085,98 @@
       }
     }
 
+    function escapeHtml(val) {
+      if (val === null || val === undefined) return "";
+      return String(val)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function syncProfilePopover() {
+      const uEl = document.getElementById("topnav-user-display");
+      const rEl = document.getElementById("topnav-user-role");
+      const u = currentUser && currentUser.username ? currentUser.username : (document.getElementById("user-display")?.textContent || "—");
+      const r = currentUser && currentUser.role ? currentUser.role : (document.getElementById("user-role-display")?.textContent || "—");
+      if (uEl) uEl.textContent = u;
+      if (rEl) rEl.textContent = r;
+    }
+
+    function openPermissionsDialog() {
+      const pop = document.getElementById("wb-profile-popover");
+      if (pop && typeof pop.hidePopover === "function") {
+        try { pop.hidePopover(); } catch (e) {}
+      }
+      const dlg = document.getElementById("wb-perms-dialog");
+      const roleEl = document.getElementById("wb-perms-roles");
+      const tbody = document.getElementById("wb-perms-tbody");
+      const alsoEl = document.getElementById("wb-perms-also");
+      if (!dlg) return;
+
+      const role = currentUser && currentUser.role ? currentUser.role : "—";
+      const perms = currentUser && Array.isArray(currentUser.permissions) ? currentUser.permissions : [];
+      const isWildcard = perms.includes("*");
+      const has = (p) => isWildcard || perms.includes(p);
+
+      if (roleEl) roleEl.textContent = role;
+
+      const rows = [
+        { name: "Control Matrix", r: has("view_matrix") || perms.length > 0, w: has("trigger_pipeline") || has("rerun_slot"), d: false },
+        { name: "Collect Schedules", r: has("view_schedules") || perms.length > 0, w: has("manage_schedules"), d: has("manage_schedules") },
+        { name: "Trading Pair lists", r: has("view_trading_pairs") || perms.length > 0, w: has("manage_trading_pairs"), d: has("manage_trading_pairs") },
+        { name: "Catalog Product", r: has("view_catalog") || perms.length > 0, w: has("manage_catalog"), d: has("manage_catalog") },
+        { name: "Airflow DAGs", r: has("view_airflow") || perms.length > 0, w: has("trigger_pipeline"), d: false },
+        { name: "Lakehouse Data", r: has("view_lakehouse") || has("view_db_architecture"), w: false, d: false },
+        { name: "AI Models (SYS-04)", r: has("view_ai_models"), w: has("manage_ai_models"), d: false },
+        { name: "System Links", r: has("view_system_links") || has("manage_profiles"), w: has("manage_system_links"), d: has("manage_system_links") },
+        { name: "Audit Trail", r: has("view_audit") || has("manage_profiles"), w: false, d: false },
+        { name: "Profiles", r: has("manage_profiles"), w: has("manage_profiles"), d: has("manage_profiles") }
+      ];
+
+      if (tbody) {
+        tbody.innerHTML = rows.map(row => `
+          <tr>
+            <td class="text-primary font-medium">${escapeHtml(row.name)}</td>
+            <td class="text-center font-mono font-bold ${row.r ? 'text-emerald-500' : 'theme-text-dim'}">${row.r ? 'R' : '—'}</td>
+            <td class="text-center font-mono font-bold ${row.w ? 'text-emerald-500' : 'theme-text-dim'}">${row.w ? 'W' : '—'}</td>
+            <td class="text-center font-mono font-bold ${row.d ? 'text-emerald-500' : 'theme-text-dim'}">${row.d ? 'D' : '—'}</td>
+          </tr>
+        `).join("");
+      }
+
+      if (alsoEl) {
+        if (perms.length === 0) {
+          alsoEl.innerHTML = `<li class="theme-text-muted">No active permissions</li>`;
+        } else if (isWildcard) {
+          alsoEl.innerHTML = `<li class="flex items-center gap-2"><span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span><span>Full Administrator Access (*)</span></li>`;
+        } else {
+          alsoEl.innerHTML = perms.map(p => `<li class="flex items-center gap-2"><span class="w-1.5 h-1.5 rounded-full bg-emerald-500 shrink-0"></span><span class="font-mono">${escapeHtml(p)}</span></li>`).join("");
+        }
+      }
+
+      dlg.showModal();
+    }
+
     function showLoginModal() {
-      document.getElementById("login-modal").classList.remove("hidden");
+      const loginModal = document.getElementById("login-modal");
+      const appContainer = document.getElementById("app-container");
+      const userDisp = document.getElementById("user-display");
+      const topUserDisp = document.getElementById("topnav-user-display");
+      const topRoleDisp = document.getElementById("topnav-user-role");
+      if (loginModal) loginModal.classList.remove("hidden");
+      if (appContainer) appContainer.setAttribute("inert", "");
+      if (userDisp) userDisp.textContent = "—";
+      if (topUserDisp) topUserDisp.textContent = "—";
+      if (topRoleDisp) topRoleDisp.textContent = "—";
     }
 
     function hideLoginModal() {
-      document.getElementById("login-modal").classList.add("hidden");
+      const loginModal = document.getElementById("login-modal");
+      const appContainer = document.getElementById("app-container");
+      if (loginModal) loginModal.classList.add("hidden");
+      if (appContainer) appContainer.removeAttribute("inert");
     }
 
     async function handleLogin(e) {
@@ -5118,12 +5237,8 @@
 
     function autoFillOperatorCredentials() {
       const u = document.getElementById("login-username");
-      const p = document.getElementById("login-password");
-      if (u) u.value = "nhfinanceadmin";
-      if (p) p.value = "nhathuy123";
-      showToast("Credentials filled: nhfinanceadmin", "success");
-      const submitBtn = document.getElementById("btn-submit-login");
-      if (submitBtn) submitBtn.focus();
+      if (u) u.focus();
+      showToast("Enter your operator credentials.", "info");
     }
 
     async function handleLogout() {
@@ -5249,11 +5364,18 @@
     // Start 15-second security watcher & sliding session refresher
     window.sessionWatcherTimer = setInterval(checkSessionSecurity, 15000);
 
-    // Sidebar Responsive Toggle
+    // Sidebar Responsive Toggle (Icon-Rail on Desktop, Drawer on Mobile)
     function toggleSidebar() {
       const sidebar = document.getElementById("sidebar");
+      const app = document.getElementById("app-container");
       if (!sidebar) return;
-      sidebar.classList.toggle("hidden");
+      if (window.matchMedia("(max-width: 1023px)").matches) {
+        sidebar.classList.toggle("is-open-mobile");
+      } else {
+        const collapsed = sidebar.classList.toggle("is-collapsed");
+        if (app) app.classList.toggle("is-rail-collapsed", collapsed);
+        localStorage.setItem("admin_portal_rail_collapsed", collapsed ? "1" : "0");
+      }
     }
 
     // Navigation to corresponding system from Services Live Status badges
@@ -5352,6 +5474,7 @@
         activeBtn.classList.remove("theme-text-muted", "font-medium");
         activeBtn.classList.add("bg-blue-600", "text-white", "font-semibold", "shadow-sm");
       }
+      if (typeof syncTopNav === "function") syncTopNav(tabId);
 
       // Manage floating selection panels visibility on tab switch
       const schedFloat = document.getElementById("sched-floating-panel");
@@ -5423,20 +5546,23 @@
         const res = await fetch(`${API_BASE}/api/v1/system/status`);
         const data = await res.json();
         
-        data.services.forEach(s => {
-          const badge = document.getElementById(`badge-${s.id}`);
-          if (badge) {
-            const dot = badge.querySelector(".service-dot") || badge.querySelector("span.rounded-full");
-            if (dot) {
-              if (s.online) {
-                dot.className = "w-1.5 h-1.5 rounded-full bg-emerald-500 shrink-0 service-dot";
-              } else {
-                dot.className = "w-1.5 h-1.5 rounded-full bg-rose-500 shrink-0 service-dot";
-              }
-            }
-            badge.title = `${s.name}: ${s.online ? "ONLINE" : "OFFLINE"} (Click to jump to system • Ctrl+Click for web console)`;
-          }
-        });
+        window.latestServicesHealth = Array.isArray(data.services) ? data.services : [];
+        const totalSvc = window.latestServicesHealth.length;
+        const onlineSvc = window.latestServicesHealth.filter(s => s.online).length;
+        const healthPill = document.getElementById("sidebar-system-links-health");
+        const topHealthPill = document.getElementById("topnav-syslinks-health");
+        if (topHealthPill && totalSvc > 0) topHealthPill.textContent = `${onlineSvc}/${totalSvc}`;
+        if (healthPill && totalSvc > 0) {
+          healthPill.textContent = `${onlineSvc}/${totalSvc}`;
+          const allOk = onlineSvc === totalSvc;
+          healthPill.className = allOk
+            ? "wb-nav-badge inline-flex items-center gap-1 text-[10px] px-1.5 py-0.2 rounded bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 font-mono font-semibold tabular-nums border border-emerald-500/20"
+            : "wb-nav-badge inline-flex items-center gap-1 text-[10px] px-1.5 py-0.2 rounded bg-amber-500/10 text-amber-600 dark:text-amber-400 font-mono font-semibold tabular-nums border border-amber-500/20";
+        }
+        const submenu = document.getElementById("sidebar-system-links-submenu");
+        if (submenu && !submenu.classList.contains("hidden") && typeof renderSidebarSubmenuLinks === "function") {
+          renderSidebarSubmenuLinks();
+        }
 
         // Sync system_links map if returned by backend probe
         if (data.system_links && typeof updateSystemStatusBadge === 'function') {
@@ -5937,130 +6063,122 @@
       }
 
       if (dags.length === 0) {
+        const isAll = currentAirflowFilter === "ALL";
+        const checkedAt = new Date().toLocaleTimeString();
         listDiv.innerHTML = `
-          <div class="theme-surface rounded-xl border p-8 text-center space-y-2 theme-border font-mono">
-            <div class="w-12 h-12 rounded-full bg-slate-500/10 text-slate-400 flex items-center justify-center mx-auto text-lg">
-              <i class="fa-solid fa-wind"></i>
+          <div class="wb-surface p-8 text-center space-y-2.5 font-mono">
+            <div class="text-sm font-bold text-primary">${isAll ? "No DAGs returned from Airflow" : "No DAGs found in this cadence tier"}</div>
+            <p class="text-xs theme-text-muted">${isAll ? `Airflow REST API returned 0 DAGs (checked ${checkedAt}).` : "Select 'All Cadences' to view all configured Airflow DAGs."}</p>
+            <div class="pt-1">
+              <button type="button" onclick="${isAll ? "loadAirflowDAGs()" : "filterAirflowDags('ALL')"}" class="px-3 py-1.5 rounded border theme-border text-xs font-semibold text-blue-600 dark:text-blue-400 hover:bg-blue-500/10">
+                ${isAll ? "Retry Sync" : "Show All Cadences"}
+              </button>
             </div>
-            <div class="text-sm font-bold theme-text-primary">No DAGs found in this cadence tier</div>
-            <p class="text-xs theme-text-muted">Select 'All Cadences' to view all configured Airflow DAGs.</p>
           </div>
         `;
         return;
       }
 
-      listDiv.innerHTML = "";
-      dags.forEach(dag => {
+      const rowsHtml = dags.map((dag, idx) => {
         const lr = dag.last_run || {};
         const isRunning = lr.state === "running";
         const isSuccess = lr.state === "success";
         const isFailed = lr.state === "failed";
 
-        let runBadge = `<span class="px-2 py-0.5 rounded text-[10px] font-bold bg-slate-500/10 text-slate-400 border border-slate-500/20 font-mono">NO RUNS</span>`;
+        let runBadge = `<span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-semibold bg-slate-500/10 text-slate-500 border border-slate-500/20">NO RUNS</span>`;
         if (isRunning) {
-          runBadge = `<span class="inline-flex items-center space-x-1 px-2 py-0.5 rounded text-[10px] font-bold bg-amber-500/10 text-amber-500 border border-amber-500/20 animate-pulse font-mono"><i class="fa-solid fa-spinner fa-spin text-[9px]"></i><span>RUNNING</span></span>`;
+          runBadge = `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-semibold bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/25"><i class="fa-solid fa-spinner fa-spin text-[9px]" aria-hidden="true"></i>RUNNING</span>`;
         } else if (isSuccess) {
-          runBadge = `<span class="inline-flex items-center space-x-1 px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 font-mono"><i class="fa-solid fa-circle-check text-[9px]"></i><span>SUCCESS</span></span>`;
+          runBadge = `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-semibold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/25"><i class="fa-solid fa-circle-check text-[9px]" aria-hidden="true"></i>SUCCESS</span>`;
         } else if (isFailed) {
-          runBadge = `<span class="inline-flex items-center space-x-1 px-2 py-0.5 rounded text-[10px] font-bold bg-rose-500/10 text-rose-500 border border-rose-500/20 font-mono"><i class="fa-solid fa-circle-xmark text-[9px]"></i><span>FAILED</span></span>`;
+          runBadge = `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-semibold bg-rose-500/10 text-rose-600 dark:text-rose-400 border border-rose-500/25"><i class="fa-solid fa-circle-xmark text-[9px]" aria-hidden="true"></i>FAILED</span>`;
         }
 
-        const tierBadgeClass = dag.color === "emerald"
-          ? "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/25"
-          : (dag.color === "blue" ? "bg-blue-500/10 text-blue-600 dark:text-blue-400 border-blue-500/25"
-          : (dag.color === "purple" ? "bg-purple-500/10 text-purple-600 dark:text-purple-400 border-purple-500/25"
-          : "bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/25"));
+        const safeDagId = escapeHtml(dag.dag_id);
+        const safeTier = escapeHtml(dag.tier_badge || dag.tier || "BATCH");
+        const safeDesc = escapeHtml(dag.description || "");
+        const rawSchedule = dag.schedule_interval;
+        const scheduleLabel = (!rawSchedule || rawSchedule === "None" || rawSchedule === "null")
+          ? "Asset-triggered"
+          : escapeHtml(rawSchedule);
 
-        const execTimeStr = lr.execution_date ? formatGMT7(lr.execution_date) : "--";
-        const durationStr = lr.duration_seconds !== null && lr.duration_seconds !== undefined
-          ? `${lr.duration_seconds}s`
-          : (isRunning ? "In progress..." : "--");
+        const execTimeStr = lr.execution_date ? escapeHtml(formatGMT7(lr.execution_date)) : "—";
+        const durationStr = (lr.duration_seconds !== null && lr.duration_seconds !== undefined)
+          ? `${escapeHtml(lr.duration_seconds)}s`
+          : (isRunning ? "In progress…" : "—");
+        const runType = escapeHtml(lr.run_type || "scheduled");
+        const statusPill = !dag.is_paused
+          ? `<span class="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-600 dark:text-emerald-400"><span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>Active</span>`
+          : `<span class="inline-flex items-center gap-1 text-[11px] font-semibold text-rose-600 dark:text-rose-400">Paused</span>`;
+        const popId = `dag-menu-${idx}`;
 
-        const card = document.createElement("div");
-        card.className = "theme-surface rounded-xl border p-4 shadow-sm hover:border-blue-500/40 transition space-y-3.5 tactile-card";
-        card.style.borderColor = "var(--border-main)";
-
-        card.innerHTML = `
-          <!-- Top Row: Tier Badge & Active Status -->
-          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-2.5 border-b theme-border">
-            <div class="flex items-center space-x-2">
-              <span class="px-2 py-0.5 rounded text-[10px] font-bold font-mono border ${tierBadgeClass}">
-                ${dag.tier_badge || dag.tier}
-              </span>
-              <span class="text-xs font-bold text-primary font-mono">${dag.tier_label}</span>
-            </div>
-            <div>
-              ${!dag.is_paused 
-                ? `<span class="inline-flex items-center space-x-1.5 px-2 py-0.5 rounded text-[10px] font-bold font-mono bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20"><span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span><span>ACTIVE (SCHEDULED)</span></span>`
-                : `<span class="inline-flex items-center space-x-1.5 px-2 py-0.5 rounded text-[10px] font-bold font-mono bg-rose-500/10 text-rose-500 border border-rose-500/20"><span>PAUSED</span></span>`
-              }
-            </div>
-          </div>
-
-          <!-- Middle Row: DAG ID, Icon, Description -->
-          <div class="space-y-1">
-            <div class="flex items-center space-x-2">
-              <i class="fa-solid ${dag.icon || 'fa-cube'} text-sm text-${dag.color || 'blue'}-500"></i>
-              <span class="text-sm font-bold text-primary font-mono">${dag.dag_id}</span>
-            </div>
-            <p class="text-xs theme-text-muted leading-relaxed">${dag.description}</p>
-          </div>
-
-          <!-- Metrics Grid: 4 Columns -->
-          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 p-2.5 rounded-lg border theme-border text-xs font-mono" style="background: var(--bg-panel);">
-            <div>
-              <div class="theme-text-dim text-[10px] uppercase font-bold">Schedule Cron</div>
-              <div class="font-bold text-primary mt-0.5 truncate" title="${dag.schedule_interval}">${dag.schedule_interval}</div>
-            </div>
-            <div>
-              <div class="theme-text-dim text-[10px] uppercase font-bold">Last Run State</div>
-              <div class="mt-0.5">${runBadge}</div>
-            </div>
-            <div>
-              <div class="theme-text-dim text-[10px] uppercase font-bold">Execution Date</div>
-              <div class="text-[11px] theme-text-secondary mt-0.5 tabular-nums truncate" title="${execTimeStr}">${execTimeStr}</div>
-            </div>
-            <div>
-              <div class="theme-text-dim text-[10px] uppercase font-bold">Duration / Type</div>
-              <div class="text-[11px] font-bold theme-text-primary mt-0.5 tabular-nums">${durationStr} <span class="theme-text-dim font-normal text-[10px]">(${lr.run_type || 'scheduled'})</span></div>
-            </div>
-          </div>
-
-          <!-- Actions Row: Trigger + Traces + Deep Links -->
-          <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
-            <div class="flex items-center space-x-2">
-              <button onclick="triggerManualDagRun('${dag.dag_id}')" class="tactile-btn px-3 py-1.5 rounded bg-blue-600 hover:bg-blue-500 text-white font-bold text-xs flex items-center space-x-1.5 shadow-sm">
-                <i class="fa-solid fa-play text-[10px]"></i>
-                <span>Trigger Manual Run</span>
-              </button>
-              <button onclick="openDagTracesModal('${dag.dag_id}')" title="Inspect execution runs and task instances for ${dag.dag_id}" class="tactile-btn px-3 py-1.5 rounded border text-xs font-bold flex items-center space-x-1.5 bg-blue-500/10 text-blue-600 dark:text-blue-400 border-blue-500/30 hover:bg-blue-500/20 shadow-sm transition">
-                <i class="fa-solid fa-code-branch text-[10px]"></i>
-                <span>Traces</span>
-              </button>
-            </div>
-
-            <div class="flex items-center space-x-1.5">
-              <a href="http://localhost:8085/dags/${dag.dag_id}/grid" target="_blank" title="Open Airflow Grid View for ${dag.dag_id}" class="tactile-btn px-2.5 py-1.5 rounded border text-xs font-semibold theme-surface theme-border flex items-center space-x-1.5 hover:text-blue-500 transition">
-                <i class="fa-solid fa-table-cells text-[10px] text-blue-500"></i>
-                <span>Grid View</span>
-                <i class="fa-solid fa-arrow-up-right-from-square text-[8px] theme-text-dim"></i>
-              </a>
-              <a href="http://localhost:8085/dags/${dag.dag_id}/graph" target="_blank" title="Open Airflow Graph View for ${dag.dag_id}" class="tactile-btn px-2.5 py-1.5 rounded border text-xs font-semibold theme-surface theme-border flex items-center space-x-1.5 hover:text-purple-500 transition">
-                <i class="fa-solid fa-diagram-project text-[10px] text-purple-500"></i>
-                <span>Graph View</span>
-                <i class="fa-solid fa-arrow-up-right-from-square text-[8px] theme-text-dim"></i>
-              </a>
-              <a href="http://localhost:8085/dags/${dag.dag_id}/grid?tab=logs" target="_blank" title="Open Task Logs for ${dag.dag_id}" class="tactile-btn px-2.5 py-1.5 rounded border text-xs font-semibold theme-surface theme-border flex items-center space-x-1.5 hover:text-emerald-500 transition">
-                <i class="fa-solid fa-terminal text-[10px] text-emerald-500"></i>
-                <span>Logs</span>
-                <i class="fa-solid fa-arrow-up-right-from-square text-[8px] theme-text-dim"></i>
-              </a>
-            </div>
-          </div>
+        return `
+          <tr>
+            <td>
+              <div class="flex items-center gap-2">
+                <span class="px-1.5 py-0.5 rounded text-[10px] font-semibold border border-slate-500/25 bg-slate-500/10">${safeTier}</span>
+                <span class="font-bold text-primary">${safeDagId}</span>
+              </div>
+              <div class="text-[11px] theme-text-muted font-sans mt-0.5">${safeDesc}</div>
+            </td>
+            <td class="whitespace-nowrap">${statusPill}</td>
+            <td class="whitespace-nowrap text-primary">${scheduleLabel}</td>
+            <td class="whitespace-nowrap">${runBadge}</td>
+            <td class="whitespace-nowrap tabular-nums theme-text-secondary">${execTimeStr}</td>
+            <td class="whitespace-nowrap tabular-nums">${durationStr} <span class="theme-text-dim">(${runType})</span></td>
+            <td class="whitespace-nowrap text-right">
+              <div class="inline-flex items-center gap-1.5">
+                <button type="button" onclick="triggerManualDagRun('${safeDagId}')" class="tactile-btn px-2.5 py-1 rounded bg-blue-600 hover:bg-blue-500 text-white font-semibold text-[11px] inline-flex items-center gap-1">
+                  <i class="fa-solid fa-play text-[9px]" aria-hidden="true"></i>
+                  <span>Run</span>
+                </button>
+                <button type="button" onclick="openDagTracesModal('${safeDagId}')" class="tactile-btn px-2.5 py-1 rounded border text-[11px] font-semibold theme-surface theme-border hover:text-blue-500">
+                  Traces
+                </button>
+                <button type="button" popovertarget="${popId}" class="tactile-btn px-2 py-1 rounded border text-[11px] font-semibold theme-surface theme-border" aria-label="More actions for ${safeDagId}">
+                  <i class="fa-solid fa-ellipsis-vertical" aria-hidden="true"></i>
+                </button>
+                <div id="${popId}" popover="auto" class="wb-popover text-left font-sans">
+                  <a href="http://localhost:8085/dags/${encodeURIComponent(dag.dag_id)}/grid" target="_blank" rel="noopener noreferrer" class="wb-popover-item">
+                    <span>Grid View</span>
+                    <i class="fa-solid fa-arrow-up-right-from-square text-[10px] theme-text-dim" aria-hidden="true"></i>
+                  </a>
+                  <a href="http://localhost:8085/dags/${encodeURIComponent(dag.dag_id)}/graph" target="_blank" rel="noopener noreferrer" class="wb-popover-item">
+                    <span>Graph View</span>
+                    <i class="fa-solid fa-arrow-up-right-from-square text-[10px] theme-text-dim" aria-hidden="true"></i>
+                  </a>
+                  <a href="http://localhost:8085/dags/${encodeURIComponent(dag.dag_id)}/grid?tab=logs" target="_blank" rel="noopener noreferrer" class="wb-popover-item">
+                    <span>Task Logs</span>
+                    <i class="fa-solid fa-arrow-up-right-from-square text-[10px] theme-text-dim" aria-hidden="true"></i>
+                  </a>
+                </div>
+              </div>
+            </td>
+          </tr>
         `;
+      }).join("");
 
-        listDiv.appendChild(card);
-      });
+      listDiv.innerHTML = `
+        <div class="wb-table-wrap">
+          <table class="wb-table">
+            <caption class="sr-only">Airflow Orchestration DAGs</caption>
+            <thead>
+              <tr>
+                <th scope="col">Pipeline / Description</th>
+                <th scope="col">Status</th>
+                <th scope="col">Schedule</th>
+                <th scope="col">Last Run</th>
+                <th scope="col">Execution Date</th>
+                <th scope="col">Duration</th>
+                <th scope="col" class="text-right">Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${rowsHtml}
+            </tbody>
+          </table>
+        </div>
+      `;
     }
 
     async function loadAirflowDAGs(isSilent = false) {
@@ -6074,8 +6192,16 @@
 
       try {
         const res = await fetch(`${API_BASE}/api/v1/airflow/dags`, {
+          cache: "no-store",
           headers: { "Authorization": `Bearer ${token}` }
         });
+        if (!res.ok) {
+          if (res.status === 401) showLoginModal();
+          if (!isSilent) {
+            listDiv.innerHTML = `<div class="wb-surface p-6 text-center space-y-2 font-mono"><div class="text-xs text-rose-500 font-semibold">Airflow sync failed (HTTP ${res.status}).</div><button type="button" onclick="loadAirflowDAGs()" class="px-3 py-1 rounded border theme-border text-xs text-blue-500">Retry</button></div>`;
+          }
+          return;
+        }
         const data = await res.json();
         cachedAirflowDags = data.dags || [];
         // Ensure strictly sorted by order 1-4
@@ -6945,20 +7071,39 @@
       if (refEl && data.refreshed_at) refEl.textContent = data.refreshed_at;
 
       const kpi = data.kpi || {};
+      const failVal = Number(kpi.failing_count || 0);
       const failCountEl = document.getElementById("kpi-failing-count");
-      if (failCountEl) failCountEl.textContent = (kpi.failing_count || 0).toLocaleString();
+      if (failCountEl) failCountEl.textContent = failVal.toLocaleString();
       const failSubEl = document.getElementById("kpi-failing-sub");
       if (failSubEl) failSubEl.textContent = kpi.failing_subtext || "6 trading pairs, 24 products";
+      const failDot = document.getElementById("kpi-failing-dot");
+      const failBar = document.getElementById("kpi-failing-bar");
+      if (failDot) failDot.className = "w-2.5 h-2.5 rounded-full shrink-0 bg-rose-500";
+      if (failBar) failBar.className = "w-1.5 h-12 rounded-full shrink-0 bg-rose-500";
 
+      const lateVal = Number(kpi.late_count || 0);
       const lateCountEl = document.getElementById("kpi-late-count");
-      if (lateCountEl) lateCountEl.textContent = (kpi.late_count || 0).toLocaleString();
+      if (lateCountEl) lateCountEl.textContent = lateVal.toLocaleString();
       const lateSubEl = document.getElementById("kpi-late-sub");
-      if (lateSubEl) lateSubEl.textContent = kpi.late_subtext || "nothing late";
+      if (lateSubEl) {
+        lateSubEl.textContent = kpi.late_subtext || (lateVal > 0 ? `${lateVal} delayed` : "nothing late");
+        lateSubEl.className = `text-[11px] font-semibold ${lateVal > 0 ? "text-amber-600 dark:text-amber-400" : "text-emerald-600 dark:text-emerald-400"}`;
+      }
+      const lateDot = document.getElementById("kpi-late-dot");
+      const lateBar = document.getElementById("kpi-late-bar");
+      if (lateDot) lateDot.className = "w-2.5 h-2.5 rounded-full shrink-0 bg-amber-500";
+      if (lateBar) lateBar.className = "w-1.5 h-12 rounded-full shrink-0 bg-amber-500";
 
+      const doneVal = Number(kpi.done_rate ?? 100);
       const doneRateEl = document.getElementById("kpi-done-rate");
-      if (doneRateEl) doneRateEl.textContent = `${kpi.done_rate || 82}%`;
+      if (doneRateEl) doneRateEl.textContent = `${doneVal}%`;
       const doneSubEl = document.getElementById("kpi-done-sub");
       if (doneSubEl) doneSubEl.textContent = kpi.done_subtext || "";
+      const doneDot = document.getElementById("kpi-done-dot");
+      const doneBar = document.getElementById("kpi-done-bar");
+      const doneTone = doneVal >= 95 ? "emerald" : (doneVal >= 75 ? "amber" : "rose");
+      if (doneDot) doneDot.className = `w-2.5 h-2.5 rounded-full shrink-0 bg-${doneTone}-500`;
+      if (doneBar) doneBar.className = `w-1.5 h-12 rounded-full shrink-0 bg-${doneTone}-500${doneTone === "emerald" ? "/60" : ""}`;
 
       const leg = (data.chart && data.chart.legend) || {};
       const legDone = document.getElementById("chart-legend-done");
@@ -8282,7 +8427,7 @@
         const isSys = entry.is_automated || (entry.operator && (entry.operator.toLowerCase().includes("system") || entry.operator.toLowerCase().includes("airflow_service")));
         document.getElementById("audit-modal-operator").innerHTML = isSys 
           ? `<span class="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-bold bg-purple-500/15 text-purple-600 dark:text-purple-400 border border-purple-500/25"><i class="fa-solid fa-robot mr-1.5 text-[10px]"></i>API/WSIS system</span>`
-          : `<span class="text-blue-500 font-bold"><i class="fa-regular fa-user mr-1"></i>${entry.operator || 'nhfinanceadmin'}</span>`;
+          : `<span class="text-blue-500 font-bold"><i class="fa-regular fa-user mr-1" aria-hidden="true"></i>${escapeHtml(entry.operator || '—')}</span>`;
 
         document.getElementById("audit-modal-action").textContent = entry.action || 'RERUN_SLOT';
         document.getElementById("audit-modal-timestamp").textContent = formatGMT7(entry.timestamp);
@@ -13189,20 +13334,46 @@
       const container = document.getElementById("sidebar-system-links-submenu");
       if (!container) return;
       const links = getStoredSystemLinks();
-      
-      // Render quick items
-      container.innerHTML = links.slice(0, 9).map(link => `
-        <a href="javascript:void(0)" onclick="launchSystemLink('${link.id}', event)" title="Navigate to ${link.name} (${link.url})" 
-          class="flex items-center justify-between px-2 py-1 rounded hover:bg-slate-100 dark:hover:bg-slate-800/80 transition group text-left">
-          <div class="flex items-center space-x-1.5 min-w-0">
-            <i class="${link.icon} text-[10px] ${link.iconColor || 'text-indigo-500'} shrink-0 group-hover:scale-110 transition-transform"></i>
-            <span class="truncate text-[10px] theme-text-muted group-hover:text-indigo-500 transition-colors font-medium">${link.code}: ${link.name.split(" ")[0]}</span>
-          </div>
-          <i class="fa-solid fa-arrow-up-right-from-square text-[8px] text-indigo-400 opacity-60 group-hover:opacity-100 transition-opacity ml-1 shrink-0"></i>
-        </a>
-      `).join("") + `
-        <button onclick="switchTab('system-links')" class="w-full text-center py-0.5 mt-0.5 text-[10px] font-mono text-indigo-600 dark:text-indigo-400 hover:underline">
-          <i class="fa-solid fa-table-cells mr-1"></i>View All (${links.length})
+      const services = window.latestServicesHealth || [];
+
+      const serviceRows = services.map(s => {
+        const dotClass = s.online ? "bg-emerald-500" : "bg-rose-500";
+        const statusLabel = s.online ? "ONLINE" : "OFFLINE";
+        const safeId = escapeHtml(s.id);
+        const safeName = escapeHtml(s.name || s.id);
+        return `
+          <button type="button" onclick="navigateToService('${safeId}')" class="w-full flex items-center justify-between px-2 py-1 rounded hover:bg-slate-100 dark:hover:bg-slate-800/80 transition text-left">
+            <span class="flex items-center space-x-1.5 min-w-0">
+              <span class="w-1.5 h-1.5 rounded-full ${dotClass} shrink-0"></span>
+              <span class="truncate text-[10px] font-mono text-primary">${safeName}</span>
+            </span>
+            <span class="text-[9px] font-mono ${s.online ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-500'} shrink-0">${statusLabel}</span>
+          </button>
+        `;
+      }).join("");
+
+      const linkRows = links.slice(0, 8).map(link => {
+        const safeId = escapeHtml(link.id);
+        const safeCode = escapeHtml(link.code);
+        const safeFirst = escapeHtml((link.name || "").split(" ")[0]);
+        return `
+          <button type="button" onclick="launchSystemLink('${safeId}', event)"
+            class="w-full flex items-center justify-between px-2 py-1 rounded hover:bg-slate-100 dark:hover:bg-slate-800/80 transition group text-left">
+            <div class="flex items-center space-x-1.5 min-w-0">
+              <i class="${escapeHtml(link.icon)} text-[10px] ${escapeHtml(link.iconColor || 'text-indigo-500')} shrink-0" aria-hidden="true"></i>
+              <span class="truncate text-[10px] theme-text-muted group-hover:text-indigo-500 font-medium">${safeCode}: ${safeFirst}</span>
+            </div>
+            <i class="fa-solid fa-arrow-up-right-from-square text-[8px] text-indigo-400 opacity-60 group-hover:opacity-100 ml-1 shrink-0" aria-hidden="true"></i>
+          </button>
+        `;
+      }).join("");
+
+      container.innerHTML = `
+        ${services.length ? `<div class="px-2 pt-0.5 pb-0.5 text-[9px] font-mono uppercase tracking-wider theme-text-dim">Live Services</div>${serviceRows}<div class="my-1 border-t theme-border"></div>` : ""}
+        <div class="px-2 pt-0.5 pb-0.5 text-[9px] font-mono uppercase tracking-wider theme-text-dim">External Consoles</div>
+        ${linkRows}
+        <button type="button" onclick="switchTab('system-links')" class="w-full text-center py-1 mt-0.5 text-[10px] font-mono text-indigo-600 dark:text-indigo-400 hover:underline">
+          View All (${links.length})
         </button>
       `;
     }
@@ -14028,6 +14199,194 @@
       loadSystemLinks();
     }
 
+  </script>
+  <dialog id="wb-perms-dialog" class="wb-dialog" aria-labelledby="wb-perms-title">
+    <div class="p-4 border-b theme-border flex items-center justify-between">
+      <h2 id="wb-perms-title" class="text-sm font-bold text-primary">My permissions</h2>
+    </div>
+    <div class="p-4 space-y-4 overflow-y-auto max-h-[65dvh] text-xs">
+      <div class="flex items-baseline gap-2">
+        <span class="theme-text-muted font-semibold">Roles</span>
+        <span id="wb-perms-roles" class="font-mono text-primary">—</span>
+      </div>
+      <div class="wb-table-wrap">
+        <table class="wb-table" style="min-inline-size: 100%;">
+          <thead>
+            <tr>
+              <th scope="col">Data</th>
+              <th scope="col" class="text-center w-10">R</th>
+              <th scope="col" class="text-center w-10">W</th>
+              <th scope="col" class="text-center w-10">D</th>
+            </tr>
+          </thead>
+          <tbody id="wb-perms-tbody"></tbody>
+        </table>
+      </div>
+      <div class="space-y-1.5">
+        <div class="theme-text-muted font-semibold">Also</div>
+        <ul id="wb-perms-also" class="space-y-1 text-primary"></ul>
+      </div>
+      <p class="text-[11px] theme-text-dim">From your current sign-in. A change to your roles shows here after you sign in again.</p>
+    </div>
+    <div class="p-3 border-t theme-border flex justify-end">
+      <button type="button" onclick="document.getElementById('wb-perms-dialog').close()" class="px-3 py-1.5 rounded border theme-border text-xs font-semibold text-blue-600 dark:text-blue-400 hover:bg-slate-100 dark:hover:bg-slate-800">Close</button>
+    </div>
+  </dialog>
+
+  <dialog id="wb-cmd-dialog" class="wb-dialog" aria-labelledby="wb-cmd-title">
+    <div class="p-3 border-b theme-border flex items-center gap-2">
+      <i class="fa-solid fa-magnifying-glass text-xs theme-text-muted" aria-hidden="true"></i>
+      <label for="wb-cmd-input" id="wb-cmd-title" class="sr-only">Quick jump to portal section</label>
+      <input id="wb-cmd-input" type="text" placeholder="Jump to tab (e.g. Airflow, Matrix, Audit, Lakehouse)…" class="flex-1 bg-transparent text-sm text-primary border-0 focus:outline-none" oninput="filterCommandPalette(this.value)" />
+      <button type="button" onclick="document.getElementById('wb-cmd-dialog').close()" class="px-2 py-0.5 rounded border theme-border text-[10px] font-mono theme-text-muted">Esc</button>
+    </div>
+    <div id="wb-cmd-list" class="p-2 max-h-72 overflow-y-auto space-y-0.5"></div>
+  </dialog>
+
+  <script>
+    const WB_CMD_ROUTES = [
+      { id: "home", label: "Home", group: "Operations" },
+      { id: "matrix", label: "Control Matrix", group: "Operations" },
+      { id: "airflow", label: "Airflow DAGs", group: "Operations" },
+      { id: "traces", label: "Trace Pipelines", group: "Operations" },
+      { id: "wsis", label: "WSIS Live Stream", group: "Operations" },
+      { id: "schedules", label: "Collect Schedules", group: "Data & Models" },
+      { id: "trading-pairs", label: "Trading Pair lists", group: "Data & Models" },
+      { id: "lakehouse", label: "Lakehouse Data", group: "Data & Models" },
+      { id: "catalog", label: "Catalog Product", group: "Data & Models" },
+      { id: "ai-models", label: "AI Models (SYS-04)", group: "Data & Models" },
+      { id: "system-links", label: "System Links & Service Status", group: "Governance" },
+      { id: "audit", label: "Audit Trail", group: "Governance" },
+      { id: "profiles", label: "Profiles", group: "Governance" }
+    ];
+
+    function openCommandPalette() {
+      const dlg = document.getElementById("wb-cmd-dialog");
+      const inp = document.getElementById("wb-cmd-input");
+      if (!dlg) return;
+      filterCommandPalette("");
+      dlg.showModal();
+      if (inp) { inp.value = ""; inp.focus(); }
+    }
+
+    function filterCommandPalette(query) {
+      const list = document.getElementById("wb-cmd-list");
+      if (!list) return;
+      const q = (query || "").trim().toLowerCase();
+      const matches = WB_CMD_ROUTES.filter(r => r.label.toLowerCase().includes(q) || r.group.toLowerCase().includes(q));
+      list.innerHTML = matches.map(r => `
+        <button type="button" onclick="switchTab('${r.id}'); document.getElementById('wb-cmd-dialog').close();" class="w-full flex items-center justify-between px-3 py-2 rounded-md text-xs hover:bg-slate-100 dark:hover:bg-slate-800 text-left">
+          <span class="font-semibold text-primary">${escapeHtml(r.label)}</span>
+          <span class="text-[10px] font-mono theme-text-dim">${escapeHtml(r.group)}</span>
+        </button>
+      `).join("") || `<div class="px-3 py-4 text-xs theme-text-muted text-center">No matching view</div>`;
+    }
+
+    function toggleDensityMode() {
+      const main = document.querySelector("main");
+      const label = document.getElementById("density-label");
+      if (!main) return;
+      const next = main.getAttribute("data-density") === "compact" ? "comfortable" : "compact";
+      main.setAttribute("data-density", next);
+      if (label) label.textContent = next === "compact" ? "Comfortable" : "Compact";
+      localStorage.setItem("admin_portal_density", next);
+    }
+
+    document.addEventListener("keydown", (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+        const loginModal = document.getElementById("login-modal");
+        if (loginModal && !loginModal.classList.contains("hidden")) return;
+        e.preventDefault();
+        openCommandPalette();
+      }
+    });
+
+    const WB_TAB_GROUP = {
+      home: "home",
+      matrix: "operations", airflow: "operations", traces: "operations", wsis: "operations",
+      schedules: "data", "trading-pairs": "data", lakehouse: "data", catalog: "data", "ai-models": "data",
+      "system-links": "governance", audit: "governance", profiles: "governance"
+    };
+
+    function syncTopNav(tabId) {
+      const grp = WB_TAB_GROUP[tabId] || "home";
+      ["home", "operations", "data", "governance"].forEach(g => {
+        const el = document.getElementById(`topgrp-${g}`);
+        if (el) el.classList.toggle("is-active", g === grp);
+      });
+      const row2 = document.getElementById("wb-topnav-row2");
+      const subLinks = document.getElementById("wb-subnav-links");
+      if (subLinks) {
+        const btns = subLinks.querySelectorAll(".wb-subnav-btn[data-group]");
+        let anyVisible = false;
+        btns.forEach(b => {
+          const match = b.getAttribute("data-group") === grp;
+          b.classList.toggle("hidden", !match);
+          if (match) anyVisible = true;
+          if (b.getAttribute("data-tab") === tabId) b.setAttribute("aria-current", "page");
+          else b.removeAttribute("aria-current");
+        });
+        if (row2) row2.classList.toggle("hidden", grp === "home" && !anyVisible);
+      }
+      const uMain = document.getElementById("user-display");
+      const uTop = document.getElementById("topnav-user-display");
+      if (uMain && uTop) uTop.textContent = uMain.textContent || "—";
+    }
+
+    function selectTopNavGroup(grp) {
+      if (grp === "home") { switchTab("home"); return; }
+      const first = { operations: "matrix", data: "schedules", governance: "system-links" }[grp];
+      if (first) switchTab(first);
+    }
+
+    function toggleNavMode() {
+      const current = document.body.getAttribute("data-nav-mode") || "top";
+      const next = current === "top" ? "rail" : "top";
+      document.body.setAttribute("data-nav-mode", next);
+      const lbl = document.getElementById("nav-mode-label");
+      if (lbl) lbl.textContent = next === "top" ? "Legacy Sidebar" : "New Sidebar";
+      localStorage.setItem("admin_portal_nav_mode", next);
+    }
+
+    function renderTopNavSysLinks() {
+      const box = document.getElementById("wb-syslinks-popover-body");
+      if (!box) return;
+      const services = window.latestServicesHealth || [];
+      const svcHtml = services.map(s => `
+        <button type="button" onclick="navigateToService('${escapeHtml(s.id)}'); document.getElementById('wb-syslinks-popover').hidePopover();" class="wb-popover-item w-full text-left">
+          <span class="flex items-center gap-2 min-w-0">
+            <span class="w-1.5 h-1.5 rounded-full ${s.online ? 'bg-emerald-500' : 'bg-rose-500'} shrink-0"></span>
+            <span class="truncate font-mono text-[11px]">${escapeHtml(s.name || s.id)}</span>
+          </span>
+          <span class="text-[10px] font-mono ${s.online ? 'text-emerald-500' : 'text-rose-500'}">${s.online ? 'ONLINE' : 'OFFLINE'}</span>
+        </button>
+      `).join("");
+      box.innerHTML = (svcHtml || `<div class="px-2 py-1 text-xs theme-text-muted">No service telemetry yet</div>`) +
+        `<button type="button" onclick="switchTab('system-links'); document.getElementById('wb-syslinks-popover').hidePopover();" class="wb-popover-item w-full text-left border-t theme-border mt-1 pt-1.5 text-blue-500"><span>Open System Links</span><i class="fa-solid fa-arrow-right text-[10px]" aria-hidden="true"></i></button>`;
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+      const savedNav = localStorage.getItem("admin_portal_nav_mode");
+      if (savedNav === "rail" || savedNav === "top") {
+        document.body.setAttribute("data-nav-mode", savedNav);
+        const lbl = document.getElementById("nav-mode-label");
+        if (lbl) lbl.textContent = savedNav === "top" ? "Legacy Sidebar" : "New Sidebar";
+      }
+      syncTopNav(localStorage.getItem("portal_active_tab") || "home");
+      if (localStorage.getItem("admin_portal_rail_collapsed") === "1" && !window.matchMedia("(max-width: 1023px)").matches) {
+        const sidebar = document.getElementById("sidebar");
+        const app = document.getElementById("app-container");
+        if (sidebar) sidebar.classList.add("is-collapsed");
+        if (app) app.classList.add("is-rail-collapsed");
+      }
+      const savedDensity = localStorage.getItem("admin_portal_density");
+      if (savedDensity) {
+        const main = document.querySelector("main");
+        const label = document.getElementById("density-label");
+        if (main) main.setAttribute("data-density", savedDensity);
+        if (label) label.textContent = savedDensity === "compact" ? "Comfortable" : "Compact";
+      }
+    });
   </script>
 </body>
 </html>

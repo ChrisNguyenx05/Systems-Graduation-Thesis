@@ -1,0 +1,155 @@
+/* Hallmark · macrostructure: Workbench · theme: Paper Ledger (Light + Dark) · anchor hue: blue (250deg) */
+:root {
+  color-scheme: light;
+
+  /* Calibrated OKLCH Neutrals (no pure #FFFFFF / #000000) */
+  --color-page: oklch(97.2% 0.007 250);
+  --color-surface: oklch(99.2% 0.003 250);
+  --color-surface-alt: oklch(94.8% 0.011 250);
+  --color-surface-hover: oklch(91.5% 0.015 250);
+  --color-surface-strong: oklch(18% 0.025 255);
+
+  --color-ink: oklch(21% 0.024 255);
+  --color-ink-soft: oklch(39% 0.022 255);
+  --color-muted: oklch(50% 0.018 255);
+  --color-dim: oklch(58% 0.016 255);
+
+  --color-rule: oklch(88% 0.012 255);
+  --color-rule-strong: oklch(78% 0.018 255);
+
+  --color-accent: oklch(49% 0.175 252);
+  --color-accent-hover: oklch(43% 0.175 252);
+  --color-accent-ink: oklch(99% 0.004 250);
+  --color-focus: oklch(52% 0.20 258);
+
+  /* Semantic Status Tokens */
+  --color-success: oklch(46% 0.14 152);
+  --color-success-bg: oklch(95% 0.032 152);
+  --color-success-border: oklch(84% 0.065 152);
+
+  --color-warning: oklch(53% 0.145 75);
+  --color-warning-bg: oklch(96.5% 0.038 85);
+  --color-warning-border: oklch(87% 0.08 82);
+
+  --color-danger: oklch(52% 0.185 24);
+  --color-danger-bg: oklch(96% 0.032 24);
+  --color-danger-border: oklch(86% 0.07 24);
+
+  --color-violet: oklch(48% 0.145 298);
+  --color-violet-bg: oklch(96% 0.025 298);
+
+  /* Typography (2+1 System: Manrope + IBM Plex Mono) */
+  --font-display: "Manrope", system-ui, -apple-system, sans-serif;
+  --font-body: "Manrope", system-ui, -apple-system, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  /* 4-pt Spacing Scale */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.25rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+
+  /* Type Scale */
+  --text-xs: 0.75rem;
+  --text-sm: 0.875rem;
+  --text-base: 1rem;
+  --text-lg: 1.125rem;
+  --text-xl: 1.375rem;
+
+  /* Motion (Exponential ease-out, no bounce) */
+  --dur-fast: 120ms;
+  --dur-normal: 180ms;
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+
+  /* Radii & Hairlines */
+  --radius-sm: 0.375rem;
+  --radius-md: 0.5rem;
+  --radius-lg: 0.75rem;
+  --rule-thin: 1px;
+
+  /* 6-level Named Z-Index Scale */
+  --z-base: 1;
+  --z-sticky: 10;
+  --z-drawer: 20;
+  --z-popover: 30;
+  --z-modal: 40;
+  --z-toast: 50;
+
+  /* Legacy Variable Bridge (maps existing portal styles to calibrated OKLCH) */
+  --bg-base: var(--color-page);
+  --bg-surface: var(--color-surface);
+  --bg-panel: var(--color-surface-alt);
+  --bg-hover: var(--color-surface-hover);
+  --border-main: var(--color-rule-strong);
+  --border-subtle: var(--color-rule);
+  --text-primary: var(--color-ink);
+  --text-secondary: var(--color-ink-soft);
+  --text-muted: var(--color-muted);
+  --text-dim: var(--color-dim);
+  --input-bg: var(--color-surface);
+  --table-stripe: var(--color-surface-alt);
+
+  --chip-done-bg: var(--color-success-bg);
+  --chip-done-text: var(--color-success);
+  --chip-done-border: var(--color-success-border);
+  --chip-done-dot: oklch(58% 0.16 152);
+
+  --chip-failed-bg: var(--color-danger-bg);
+  --chip-failed-text: var(--color-danger);
+  --chip-failed-border: var(--color-danger-border);
+  --chip-failed-dot: oklch(60% 0.20 24);
+
+  --chip-running-bg: var(--color-warning-bg);
+  --chip-running-text: var(--color-warning);
+  --chip-running-border: var(--color-warning-border);
+  --chip-running-dot: oklch(68% 0.16 78);
+
+  --chip-unsupported-bg: var(--color-surface-alt);
+  --chip-unsupported-text: var(--color-muted);
+  --chip-unsupported-border: var(--color-rule);
+  --chip-unsupported-dot: var(--color-dim);
+
+  --accent: var(--color-accent);
+  --accent-hover: var(--color-accent-hover);
+}
+
+html.dark {
+  color-scheme: dark;
+
+  --color-page: oklch(14.5% 0.018 255);
+  --color-surface: oklch(18.5% 0.02 255);
+  --color-surface-alt: oklch(22.5% 0.024 255);
+  --color-surface-hover: oklch(27% 0.028 255);
+  --color-surface-strong: oklch(12% 0.018 255);
+
+  --color-ink: oklch(94.5% 0.008 250);
+  --color-ink-soft: oklch(80% 0.014 252);
+  --color-muted: oklch(67% 0.016 252);
+  --color-dim: oklch(56% 0.016 252);
+
+  --color-rule: oklch(28% 0.022 255);
+  --color-rule-strong: oklch(35% 0.025 255);
+
+  --color-accent: oklch(63% 0.175 252);
+  --color-accent-hover: oklch(57% 0.175 252);
+  --color-accent-ink: oklch(98% 0.005 250);
+  --color-focus: oklch(68% 0.19 256);
+
+  --color-success: oklch(74% 0.14 155);
+  --color-success-bg: oklch(24% 0.045 155);
+  --color-success-border: oklch(36% 0.08 155);
+
+  --color-warning: oklch(78% 0.14 80);
+  --color-warning-bg: oklch(25% 0.045 78);
+  --color-warning-border: oklch(38% 0.08 78);
+
+  --color-danger: oklch(72% 0.165 22);
+  --color-danger-bg: oklch(24% 0.055 22);
+  --color-danger-border: oklch(37% 0.09 22);
+
+  --color-violet: oklch(76% 0.13 298);
+  --color-violet-bg: oklch(24% 0.045 298);
+}

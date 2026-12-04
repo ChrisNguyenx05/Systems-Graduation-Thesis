@@ -62,7 +62,7 @@ class AirflowConnector:
         try:
             url = f"{self.base_url}/dags?limit=100"
             resp = requests.get(url, headers=self._get_headers(), timeout=self.timeout)
-            if resp.status_code == 401:
+            if resp.status_code in (401, 403):
                 self._token = None
                 resp = requests.get(url, headers=self._get_headers(), timeout=self.timeout)
             if resp.status_code == 200:
@@ -76,7 +76,7 @@ class AirflowConnector:
         try:
             url = f"{self.base_url}/dags/{dag_id}"
             resp = requests.get(url, headers=self._get_headers(), timeout=self.timeout)
-            if resp.status_code == 401:
+            if resp.status_code in (401, 403):
                 self._token = None
                 resp = requests.get(url, headers=self._get_headers(), timeout=self.timeout)
             if resp.status_code == 200:
@@ -91,7 +91,7 @@ class AirflowConnector:
             if limit <= 100:
                 url = f"{self.base_url}/dags/{dag_id}/dagRuns?order_by=-start_date&limit={limit}"
                 resp = requests.get(url, headers=self._get_headers(), timeout=self.timeout)
-                if resp.status_code == 401:
+                if resp.status_code in (401, 403):
                     self._token = None
                     resp = requests.get(url, headers=self._get_headers(), timeout=self.timeout)
                 if resp.status_code == 200:
@@ -111,7 +111,7 @@ class AirflowConnector:
                 cur_limit = min(page_size, limit - len(all_runs))
                 url = f"{self.base_url}/dags/{dag_id}/dagRuns?order_by=-start_date&limit={cur_limit}&offset={offset}"
                 resp = requests.get(url, headers=self._get_headers(), timeout=self.timeout)
-                if resp.status_code == 401:
+                if resp.status_code in (401, 403):
                     self._token = None
                     resp = requests.get(url, headers=self._get_headers(), timeout=self.timeout)
                 if resp.status_code != 200:
