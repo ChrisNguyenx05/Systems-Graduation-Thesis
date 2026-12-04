@@ -21,7 +21,7 @@ services:
       - CLICKHOUSE_PORT=8123
       - CLICKHOUSE_USER=nhfinanceadmin
       - CLICKHOUSE_PASSWORD=nhathuy123
-      - MINIO_ENDPOINT=minio:9000
+      - MINIO_ENDPOINT=minio:9002
       - MINIO_ACCESS_KEY=nhfinanceadmin
       - MINIO_SECRET_KEY=nhathuy123
       - WSIS_HOST=wsis_websocket_collector

@@ -17,8 +17,9 @@ x-airflow-common: &airflow-common
     AIRFLOW__SCHEDULER__DAG_DIR_LIST_INTERVAL: 60
     AIRFLOW__CORE__LOAD_EXAMPLES: 'false'
     AIRFLOW__CORE__DAGS_ARE_PAUSED_AT_CREATION: 'false'
-    AIRFLOW__API__AUTH_BACKENDS: airflow.api.auth.backend.basic_auth,airflow.api.auth.backend.session
-    AIRFLOW__CORE__AUTH_MANAGER: airflow.providers.fab.auth_manager.fab_auth_manager.FabAuthManager
+    AIRFLOW__CORE__AUTH_MANAGER: airflow.api_fastapi.auth.managers.simple.simple_auth_manager.SimpleAuthManager
+    AIRFLOW__CORE__SIMPLE_AUTH_MANAGER_USERS: "${AIRFLOW_ADMIN_USERNAME:?Set AIRFLOW_ADMIN_USERNAME in .env}:admin"
+    AIRFLOW__CORE__SIMPLE_AUTH_MANAGER_PASSWORDS_FILE: /opt/airflow/simple_auth_manager_passwords.json
     AIRFLOW__CORE__EXECUTION_API_SERVER_URL: http://airflow_webserver:8080/execution/
     AIRFLOW__API_AUTH__JWT_SECRET: ${AIRFLOW_JWT_SECRET:-nhfinance_jwt_secret_key_airflow_3_3_0_production_token}
     AIRFLOW__API__SECRET_KEY: ${AIRFLOW_API_SECRET_KEY:-nhfinance_api_secret_key_airflow_3_3_0_production_token}
@@ -32,6 +33,8 @@ x-airflow-common: &airflow-common
     CLICKHOUSE_PASSWORD: ${CLICKHOUSE_PASSWORD:?Set CLICKHOUSE_PASSWORD in .env}
     SYS06_ALERT_URL: ${SYS06_ALERT_URL:-http://host.docker.internal:8080/alerts}
     SYS06_ALERT_API_TOKEN: ${SYS06_ALERT_API_TOKEN:-}
+    AIRFLOW_ADMIN_USERNAME: ${AIRFLOW_ADMIN_USERNAME:?Set AIRFLOW_ADMIN_USERNAME in .env}
+    AIRFLOW_ADMIN_PASSWORD: ${AIRFLOW_ADMIN_PASSWORD:?Set AIRFLOW_ADMIN_PASSWORD in .env}
   extra_hosts:
     - host.docker.internal:host-gateway
   volumes:
@@ -68,12 +71,13 @@ services:
       airflow_postgres:
         condition: service_healthy
     entrypoint: >
-      /bin/bash -c "airflow db migrate && airflow users create --username ${AIRFLOW_ADMIN_USERNAME:?Set AIRFLOW_ADMIN_USERNAME in .env} --firstname Data --lastname Admin --role Admin --email ${AIRFLOW_ADMIN_EMAIL:?Set AIRFLOW_ADMIN_EMAIL in .env} --password ${AIRFLOW_ADMIN_PASSWORD:?Set AIRFLOW_ADMIN_PASSWORD in .env} || true && python -m sys02_orchestration.utils.init_connections || true"
+      /bin/bash -c "airflow db migrate && python -m sys02_orchestration.utils.init_connections || true"
 
   airflow_webserver:
     <<: *airflow-common
     container_name: sys02_airflow_webserver
-    command: api-server
+    command: >
+      bash -c "python -c \"import json, os; open('/opt/airflow/simple_auth_manager_passwords.json', 'w').write(json.dumps({os.environ['AIRFLOW_ADMIN_USERNAME']: os.environ['AIRFLOW_ADMIN_PASSWORD']}))\" && exec airflow api-server"
     depends_on:
       airflow_postgres:
         condition: service_healthy
